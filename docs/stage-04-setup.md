@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | [Stage 3 architecture](stage-03-architecture.md) (approved) |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** (database connection verified; GitHub repository still to be created) |
 
 > **What is this stage?** Before building features, a professional team sets up the **workshop**: version control, a repeatable way to install and run the project, automatic code checks, and written standards. Done once, it saves effort on every later change and prevents whole classes of problems ("works on my machine", inconsistent code, secrets in Git).
 >

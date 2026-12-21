@@ -82,7 +82,12 @@ export default tseslint.config(
 
   // Scripts and tests may print.
   {
-    files: ['apps/backend/prisma/**/*.ts', 'apps/backend/tests/**/*.ts', '*.config.{js,ts}'],
+    files: [
+      'apps/backend/prisma/**/*.ts',
+      'apps/backend/scripts/**/*.ts',
+      'apps/backend/tests/**/*.ts',
+      '*.config.{js,ts}',
+    ],
     rules: { 'no-console': 'off' },
   },
 
