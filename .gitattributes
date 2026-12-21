@@ -1,0 +1,6 @@
+# Store text files with LF line endings in Git on every computer, so Windows and
+# Mac/Linux developers (and CI) never produce noisy "whole file changed" diffs.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

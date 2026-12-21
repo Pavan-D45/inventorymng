@@ -1,0 +1,33 @@
+# Roadmap: building the shop system the professional way
+
+We follow the stages in [00-how-professionals-build-software.md](00-how-professionals-build-software.md). Each stage produces a document (and later, code). Each ends with your review and approval before the next one starts.
+
+| Stage | What we produce | Document | Status |
+|---|---|---|---|
+| 1. Requirements | Goals, users, user stories with acceptance criteria, business rules, non-functional requirements, scope | [stage-01-requirements.md](stage-01-requirements.md) | **Approved 2026-12-21** (v1.0) |
+| 2. Analysis and design | Workflows, data model (ER diagram), API list, screen sketches | [stage-02-design.md](stage-02-design.md) | **Approved 2026-12-21** (v1.0) |
+| 3. Architecture | System structure, layers, technology choices, decision records | [stage-03-architecture.md](stage-03-architecture.md) | **Approved 2026-12-21** (v1.0) |
+| 4. Project setup | Git workflow, folders, tooling, settings, coding standards | [stage-04-setup.md](stage-04-setup.md) | **Awaiting your review** (plus your database steps) |
+| 5. Database | Schema, constraints, migrations, seed data | stage-05-database.md | Partly done (see note) |
+| 6. Build: authentication | Login, roles, passwords | stage-06-... | To do |
+| 7. Build: catalogue | Categories, products | | To do |
+| 8. Build: employees | Employees and their logins | | To do |
+| 9. Build: stock intake | Opening stock, receiving, adjustments, history | | To do |
+| 10. Build: allocation | Morning allocation | | To do |
+| 11. Build: daily return | Unsold / sold | | To do |
+| 12. Build: user interface | Admin web app, employee view-only pages | | To do |
+| 13. Testing | End-to-end tests of the daily cycle, acceptance testing with you | | To do |
+| 14. Review and CI | Pull requests, automatic checks on every change | | To do |
+| 15. Deployment | Staging and production, backups, HTTPS | | To do |
+| 16. Operations | Monitoring, logs, maintenance | | To do |
+| 17. Mobile app | Expo, view-only employee app | | To do |
+
+Each build stage (6–11) is a **vertical slice**: database → service → API → tests → Postman, so every stage ends with something that works.
+
+## Note on work already done
+
+Before we adopted this process, we wrote [01-analysis-and-design.md](01-analysis-and-design.md) and set up the backend ([02-phase-3-backend-setup.md](02-phase-3-backend-setup.md)). Nothing is thrown away:
+
+- Its requirements and business rules are carried into Stage 1, now written properly as user stories.
+- Its workflows and ER diagram become the starting point of Stage 2.
+- The backend code and database schema become Stages 4 and 5. We will review them against the approved requirements and design when we get there, and change them if anything no longer fits.

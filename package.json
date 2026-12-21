@@ -1,0 +1,47 @@
+{
+  "name": "electronics-management",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inventory and employee management for an electronics shop",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "npm run build --workspace @em/shared && npm run build --workspace @em/backend",
+    "dev": "npm run build --workspace @em/shared && npm run dev --workspace @em/backend",
+    "test": "npm run build --workspace @em/shared && npm run test --workspace @em/backend",
+    "typecheck": "npm run build --workspace @em/shared && npm run typecheck --workspace @em/backend",
+    "db:migrate": "npm run db:migrate --workspace @em/backend",
+    "db:seed": "npm run db:seed --workspace @em/backend",
+    "db:studio": "npm run db:studio --workspace @em/backend",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "overrides": {
+    "effect": "3.22.6"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}
