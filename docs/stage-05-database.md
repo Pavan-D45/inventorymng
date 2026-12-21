@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | [Stage 2 design](stage-02-design.md), [Stage 3 architecture](stage-03-architecture.md) (both approved) |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** |
 | Reference | [database-schema.md](database-schema.md): every table, column, constraint and index, generated from the live database |
 
 > **What is this stage?** Until now the database existed only on paper: a schema file and a migration that had never run. This stage makes it real: apply it to PostgreSQL, **prove** it behaves as designed, fix what the proof exposes, and document it.

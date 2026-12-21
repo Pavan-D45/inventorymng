@@ -24,6 +24,8 @@ function testDatabaseUrl(): string {
 // Set in this process (for global-setup) and passed on to test workers.
 process.env.DATABASE_URL = testDatabaseUrl();
 process.env.NODE_ENV = 'test';
+// Tests sign and verify their own tokens; this value never leaves the test run.
+process.env.JWT_SECRET = 'test-only-secret-test-only-secret-test-only';
 
 export default defineConfig({
   test: {

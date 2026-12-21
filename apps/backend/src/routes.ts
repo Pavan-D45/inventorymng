@@ -8,11 +8,13 @@
  * mounted in app.ts.
  */
 import { Router } from 'express';
+import { authRouter } from './modules/auth/auth.routes.js';
 
 export const v1Router = Router();
 
+v1Router.use('/auth', authRouter);
+
 // Added in later stages (see docs/ROADMAP.md):
-// v1Router.use('/auth', authRouter);              Stage 6
 // v1Router.use('/categories', categoryRouter);    Stage 7
 // v1Router.use('/products', productRouter);       Stage 7
 // v1Router.use('/employees', employeeRouter);     Stage 8

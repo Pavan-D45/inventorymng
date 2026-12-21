@@ -34,16 +34,17 @@ npm test
 
 ## Root scripts
 
-| Script               | Does                                                         |
-| -------------------- | ------------------------------------------------------------ |
-| `npm run dev`        | Builds `shared`, starts the API with auto-restart            |
-| `npm test`           | Runs all backend tests against a separate `_test` database   |
-| `npm run typecheck`  | Type-checks without running                                  |
-| `npm run build`      | Compiles for production into `apps/backend/dist`             |
-| `npm run db:migrate` | Applies database migrations (development)                    |
-| `npm run db:seed`    | Loads starting data                                          |
-| `npm run db:studio`  | Opens Prisma Studio to browse the database                   |
-| `npm run db:doc`     | Regenerates `docs/database-schema.md` from the live database |
+| Script                            | Does                                                         |
+| --------------------------------- | ------------------------------------------------------------ |
+| `npm run dev`                     | Builds `shared`, starts the API with auto-restart            |
+| `npm test`                        | Runs all backend tests against a separate `_test` database   |
+| `npm run typecheck`               | Type-checks without running                                  |
+| `npm run build`                   | Compiles for production into `apps/backend/dist`             |
+| `npm run db:migrate`              | Applies database migrations (development)                    |
+| `npm run db:seed`                 | Loads starting data                                          |
+| `npm run db:studio`               | Opens Prisma Studio to browse the database                   |
+| `npm run db:doc`                  | Regenerates `docs/database-schema.md` from the live database |
+| `npm run admin:create -- <login>` | Creates an admin account (password typed at a hidden prompt) |
 
 ## Documentation
 
@@ -54,4 +55,5 @@ Start with the [roadmap](docs/ROADMAP.md): the project follows the professional 
 - [Stage 3: Architecture](docs/stage-03-architecture.md)
 - [Stage 4: Project setup](docs/stage-04-setup.md)
 - [Stage 5: Database](docs/stage-05-database.md) and the generated [schema reference](docs/database-schema.md)
+- [Stage 6: Authentication](docs/stage-06-authentication.md)
 - Earlier work, to be folded into the stage documents: [analysis and design](docs/01-analysis-and-design.md), [backend setup](docs/02-phase-3-backend-setup.md)

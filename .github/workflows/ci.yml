@@ -41,6 +41,7 @@ jobs:
       # Tests add "_test" to this name and create that database themselves.
       DATABASE_URL: postgresql://ci:ci@localhost:5432/electronics_ci
       NODE_ENV: test
+      JWT_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
 
     steps:
       - uses: actions/checkout@v4

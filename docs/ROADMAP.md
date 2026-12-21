@@ -8,8 +8,8 @@ We follow the stages in [00-how-professionals-build-software.md](00-how-professi
 | 2. Analysis and design | Workflows, data model (ER diagram), API list, screen sketches | [stage-02-design.md](stage-02-design.md) | **Approved 2026-12-21** (v1.0) |
 | 3. Architecture | System structure, layers, technology choices, decision records | [stage-03-architecture.md](stage-03-architecture.md) | **Approved 2026-12-21** (v1.0) |
 | 4. Project setup | Git workflow, folders, tooling, settings, coding standards | [stage-04-setup.md](stage-04-setup.md) | **Approved 2026-12-22** (v1.0) |
-| 5. Database | Schema, constraints, migrations, seed data | [stage-05-database.md](stage-05-database.md) | **Awaiting your review** |
-| 6. Build: authentication | Login, roles, passwords | stage-06-... | To do |
+| 5. Database | Schema, constraints, migrations, seed data | [stage-05-database.md](stage-05-database.md) | **Approved 2026-12-22** (v1.0) |
+| 6. Build: authentication | Login, roles, passwords | [stage-06-authentication.md](stage-06-authentication.md) | **Awaiting your review** |
 | 7. Build: catalogue | Categories, products | | To do |
 | 8. Build: employees | Employees and their logins | | To do |
 | 9. Build: stock intake | Opening stock, receiving, adjustments, history | | To do |

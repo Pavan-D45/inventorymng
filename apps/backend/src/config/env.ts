@@ -14,6 +14,13 @@ const EnvSchema = z.object({
     .string()
     .min(1, 'DATABASE_URL is required')
     .refine((v) => /^postgres(ql)?:\/\//.test(v), 'DATABASE_URL must start with postgresql://'),
+  /**
+   * Secret used to sign login tokens. Anyone who knows it can forge a token
+   * for any user, so it is long, random, kept out of Git, and different in
+   * every environment. Generate one with:
+   *   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   */
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   /** Comma-separated list of web origins allowed to call the API. */
   CORS_ORIGINS: z
     .string()

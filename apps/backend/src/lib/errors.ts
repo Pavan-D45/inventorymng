@@ -41,3 +41,20 @@ export const conflict = (code: string, message: string, details?: unknown) =>
 /** A business rule refused the request, e.g. not enough stock. */
 export const unprocessable = (code: string, message: string, details?: unknown) =>
   new AppError(422, code, message, details);
+
+// ---- Authentication errors (stage 6) ----
+
+/** One message for unknown login, wrong password and inactive account, so an
+ *  attacker cannot learn which logins exist (docs/stage-02-design.md 5.1). */
+export const invalidCredentials = () =>
+  new AppError(401, 'INVALID_CREDENTIALS', 'Login or password is incorrect');
+
+/** Too many wrong passwords; try again after `retryAfterSeconds`. */
+export const accountLocked = (retryAfterSeconds: number) =>
+  new AppError(429, 'ACCOUNT_LOCKED', 'Too many failed attempts. Please try again later.', {
+    retryAfterSeconds,
+  });
+
+/** The user must set a new password before doing anything else. */
+export const passwordChangeRequired = () =>
+  new AppError(403, 'PASSWORD_CHANGE_REQUIRED', 'You must change your password first');

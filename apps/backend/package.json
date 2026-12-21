@@ -18,15 +18,18 @@
     "db:reset": "prisma migrate reset",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "db:doc": "tsx --env-file=.env scripts/db-schema-doc.ts"
+    "db:doc": "tsx --env-file=.env scripts/db-schema-doc.ts",
+    "admin:create": "tsx --env-file=.env scripts/create-admin.ts"
   },
   "dependencies": {
     "@em/shared": "0.1.0",
+    "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "cors": "2.8.6",
     "express": "5.3.0",
     "helmet": "9.0.0",
+    "jose": "6.3.1",
     "pg": "8.23.1",
     "pino": "10.4.0",
     "pino-http": "11.0.0",
