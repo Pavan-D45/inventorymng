@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-01…04, NFR-01…06), Stage 2 section 5.1, Stage 3 auth design and ADR-07 |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** |
 
 > **What is this stage?** The first **vertical slice**: one feature built through every layer (route → validation → controller → service → database) and tested end to end. Authentication comes first because every later feature depends on knowing *who* is asking and *what they may do*.
 >

@@ -57,3 +57,55 @@ export interface ChangePasswordResponse {
   token: string;
   expiresAt: string;
 }
+
+// ---- Catalogue (Stage 7) ----
+
+/** Every list endpoint answers in this shape (design section 8.1). */
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export interface CategoryDto {
+  id: string;
+  name: string;
+  isActive: boolean;
+  /** How many ACTIVE products are in this category. */
+  activeProductCount: number;
+}
+
+export interface CategoryRef {
+  id: string;
+  name: string;
+}
+
+/** What an admin sees of a product. Money is a string: "14999.00". */
+export interface ProductDto {
+  id: string;
+  name: string;
+  price: string;
+  lowStockLevel: number;
+  status: 'ACTIVE' | 'INACTIVE';
+  category: CategoryRef;
+  /** Units in the shop. */
+  shopStock: number;
+  /** Units currently held by all employees together. */
+  employeeStock: number;
+  /** True when shopStock is at or below lowStockLevel (BR-05). */
+  isLowStock: boolean;
+}
+
+/** One product with the breakdown of who holds it. */
+export interface ProductDetailDto extends ProductDto {
+  heldBy: { employeeId: string; code: string; fullName: string; quantity: number }[];
+}
+
+/** What an employee sees: names and prices only, never stock (Q4, BR-15). */
+export interface ProductPublicDto {
+  id: string;
+  name: string;
+  price: string;
+  category: CategoryRef;
+}
