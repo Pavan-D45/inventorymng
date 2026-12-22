@@ -57,4 +57,5 @@ Start with the [roadmap](docs/ROADMAP.md): the project follows the professional 
 - [Stage 5: Database](docs/stage-05-database.md) and the generated [schema reference](docs/database-schema.md)
 - [Stage 6: Authentication](docs/stage-06-authentication.md)
 - [Stage 7: Catalogue](docs/stage-07-catalogue.md)
+- [Stage 8: Employees](docs/stage-08-employees.md)
 - Earlier work, to be folded into the stage documents: [analysis and design](docs/01-analysis-and-design.md), [backend setup](docs/02-phase-3-backend-setup.md)

@@ -109,3 +109,44 @@ export interface ProductPublicDto {
   price: string;
   category: CategoryRef;
 }
+
+// ---- Employees (Stage 8) ----
+
+export interface EmployeeDto {
+  id: string;
+  /** Readable ID, e.g. "EMP-0001". */
+  code: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  address: string | null;
+  /** Calendar date, "YYYY-MM-DD". */
+  joinedOn: string;
+  status: 'ACTIVE' | 'INACTIVE';
+  hasLogin: boolean;
+  /** The login name, when the employee has one. */
+  login: string | null;
+  /** Units of stock the employee holds right now. */
+  unitsHeld: number;
+}
+
+export interface EmployeeProfileDto extends EmployeeDto {
+  /** What the held stock is worth at today's prices, e.g. "7500.00". */
+  valueHeld: string;
+  loginInfo: { mustChangePassword: boolean; lastLoginAt: string | null } | null;
+}
+
+export interface HeldStockItemDto {
+  productId: string;
+  name: string;
+  price: string;
+  quantity: number;
+  value: string;
+}
+
+export interface EmployeeLoginDto {
+  id: string;
+  login: string;
+  role: 'EMPLOYEE';
+  mustChangePassword: boolean;
+}

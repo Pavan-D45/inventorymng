@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-05…09, BR-05, 06, 12, 15, 16), Stage 2 section 8, Stage 6 guards |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** |
 
 > **What is this stage?** The first real admin feature: the list of things the shop sells. It uses everything built so far: the database rules (Stage 5) and the `authenticate()` / `requireRole()` guards (Stage 6), for the first time on real routes. It is also the **template** for every later feature (employees, stock, allocations): same layers, same shapes, same kind of tests.
 >
