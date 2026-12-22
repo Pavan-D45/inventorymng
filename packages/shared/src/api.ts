@@ -150,3 +150,46 @@ export interface EmployeeLoginDto {
   role: 'EMPLOYEE';
   mustChangePassword: boolean;
 }
+
+// ---- Shop stock (Stage 9) ----
+
+export type MovementTypeName =
+  | 'OPENING_STOCK'
+  | 'STOCK_RECEIVED'
+  | 'EMPLOYEE_ALLOCATION'
+  | 'EMPLOYEE_RETURN'
+  | 'EMPLOYEE_SALE'
+  | 'STOCK_ADJUSTMENT';
+
+/** Result of opening stock, receiving or adjusting: one entry, many lines. */
+export interface StockEntryResult {
+  /** Groups the lines of this one entry in the history. */
+  batchId: string;
+  type: MovementTypeName;
+  /** The receipt note, or the adjustment reason. */
+  note: string | null;
+  lines: {
+    productId: string;
+    name: string;
+    quantity: number;
+    /** Only for adjustments. */
+    direction?: 'INCREASE' | 'DECREASE';
+    /** Shop stock of this product after the entry. */
+    shopStockAfter: number;
+  }[];
+}
+
+export interface MovementDto {
+  id: string;
+  createdAt: string;
+  type: MovementTypeName;
+  quantity: number;
+  from: 'SHOP' | 'EMPLOYEE' | 'EXTERNAL';
+  to: 'SHOP' | 'EMPLOYEE' | 'EXTERNAL';
+  product: { id: string; name: string };
+  employee: { id: string; code: string; fullName: string } | null;
+  /** The document this belongs to: an allocation, a return, or one stock entry. */
+  reference: { type: 'ALLOCATION' | 'RETURN' | 'BATCH'; id: string; number: string | null } | null;
+  notes: string | null;
+  createdBy: { id: string; login: string };
+}

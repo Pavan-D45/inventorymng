@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-10…14, BR-07, BR-16), Stage 2 sections 5.6 and 8, Stage 6 guards |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** |
 
 > **What is this stage?** The people side of the shop: record employees, give them readable IDs (EMP-0001), create their view-only logins, reset forgotten passwords, and deactivate people who leave, but never while they hold stock.
 >

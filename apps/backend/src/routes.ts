@@ -11,6 +11,7 @@ import { Router } from 'express';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoryRouter } from './modules/categories/category.routes.js';
 import { employeeRouter } from './modules/employees/employee.routes.js';
+import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { productRouter } from './modules/products/product.routes.js';
 
 export const v1Router = Router();
@@ -19,8 +20,8 @@ v1Router.use('/auth', authRouter);
 v1Router.use('/categories', categoryRouter);
 v1Router.use('/products', productRouter);
 v1Router.use('/employees', employeeRouter);
+v1Router.use('/inventory', inventoryRouter);
 
 // Added in later stages (see docs/ROADMAP.md):
-// v1Router.use('/inventory', inventoryRouter);    Stage 9
 // v1Router.use('/allocations', allocationRouter); Stage 10
 // v1Router.use('/returns', returnRouter);         Stage 11

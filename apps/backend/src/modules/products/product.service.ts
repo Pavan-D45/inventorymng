@@ -270,8 +270,9 @@ export async function deleteProduct(id: string): Promise<void> {
       ]);
       if (movements + allocations + returns > 0) throw inUse();
 
-      // Balance rows with no history can only be empty leftovers.
-      await tx.inventoryBalance.deleteMany({ where: { productId: id } });
+      // No history means no balance rows either: only the inventory service
+      // creates them (ADR-05), and it always writes a movement. If a stray row
+      // existed, the foreign key would refuse the delete below.
       await tx.product.delete({ where: { id } });
     });
   } catch (err) {
