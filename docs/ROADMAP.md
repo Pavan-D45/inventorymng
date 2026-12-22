@@ -11,7 +11,7 @@ We follow the stages in [00-how-professionals-build-software.md](00-how-professi
 | 5. Database | Schema, constraints, migrations, seed data | [stage-05-database.md](stage-05-database.md) | **Approved 2026-12-22** (v1.0) |
 | 6. Build: authentication | Login, roles, passwords | [stage-06-authentication.md](stage-06-authentication.md) | **Approved 2026-12-22** (v1.0) |
 | 7. Build: catalogue | Categories, products | [stage-07-catalogue.md](stage-07-catalogue.md) | **Approved 2026-12-22** (v1.0) |
-| 8. Build: employees | Employees and their logins | [stage-08-employees.md](stage-08-employees.md) | **Awaiting your review** | To do |
+| 8. Build: employees | Employees and their logins | [stage-08-employees.md](stage-08-employees.md) | **Awaiting your review** |
 | 9. Build: stock intake | Opening stock, receiving, adjustments, history | | To do |
 | 10. Build: allocation | Morning allocation | | To do |
 | 11. Build: daily return | Unsold / sold | | To do |
