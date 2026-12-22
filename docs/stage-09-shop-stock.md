@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-15…18, BR-01…06), Stage 2 sections 2, 5.2 and 5.5, Stage 3 section 4 and ADR-05 |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** |
 
 > **What is this stage?** The heart of the system. Until now no stock number could change. This stage builds the **inventory service**: the single piece of code allowed to move stock. Then, on top of it, the first three ways stock enters the shop (opening stock, receiving, adjusting) and the history that explains every number.
 >

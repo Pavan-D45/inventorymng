@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pagingQuery } from '../../lib/pagination.js';
+import { dateOnly } from '../../lib/validation.js';
 
 const quantity = z
   .number()
@@ -38,14 +39,6 @@ export const adjustmentBody = z.object({
     .refine(noDuplicates, duplicateMessage),
   reason: z.string().trim().min(1, 'A reason is required').max(300, 'Reason is too long'),
 });
-
-const dateOnly = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD')
-  .refine((s) => {
-    const d = new Date(`${s}T00:00:00.000Z`);
-    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
-  }, 'That date does not exist');
 
 export const movementsQuery = pagingQuery
   .extend({

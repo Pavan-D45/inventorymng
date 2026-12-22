@@ -193,3 +193,27 @@ export interface MovementDto {
   notes: string | null;
   createdBy: { id: string; login: string };
 }
+
+// ---- Allocation (Stage 10) ----
+
+export interface AllocationSummaryDto {
+  id: string;
+  /** Readable number, e.g. "ALC-000001". */
+  number: string;
+  /** Indian calendar date, "YYYY-MM-DD". */
+  allocationDate: string;
+  status: 'COMPLETED' | 'CANCELLED';
+  employee: { id: string; code: string; fullName: string };
+  productCount: number;
+  totalUnits: number;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface AllocationDto extends AllocationSummaryDto {
+  items: { productId: string; name: string; quantity: number }[];
+  createdBy: { id: string; login: string };
+  cancelledBy: { id: string; login: string } | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+}

@@ -31,6 +31,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/global-setup.ts'],
+    setupFiles: ['tests/setup.ts'],
     // Test files share one database, so run them one at a time.
     fileParallelism: false,
     testTimeout: 15_000,

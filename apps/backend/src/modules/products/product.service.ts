@@ -263,11 +263,10 @@ export async function deleteProduct(id: string): Promise<void> {
         SELECT id FROM products WHERE id = ${id}::uuid FOR UPDATE`;
       if (locked.length === 0) throw notFound('Product not found');
 
-      const [movements, allocations, returns] = await Promise.all([
-        tx.stockMovement.count({ where: { productId: id } }),
-        tx.stockAllocationItem.count({ where: { productId: id } }),
-        tx.stockReturnItem.count({ where: { productId: id } }),
-      ]);
+      // One after another: a transaction has a single connection.
+      const movements = await tx.stockMovement.count({ where: { productId: id } });
+      const allocations = await tx.stockAllocationItem.count({ where: { productId: id } });
+      const returns = await tx.stockReturnItem.count({ where: { productId: id } });
       if (movements + allocations + returns > 0) throw inUse();
 
       // No history means no balance rows either: only the inventory service

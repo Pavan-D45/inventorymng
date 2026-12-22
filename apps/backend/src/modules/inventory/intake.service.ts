@@ -13,49 +13,9 @@ import { uuidv7 } from '../../lib/ids.js';
 import { unprocessable } from '../../lib/errors.js';
 import type { AdjustmentBody, ReceiptBody, StockEntryBody } from './inventory.schema.js';
 import { lockBalances, moveStock } from './inventory.service.js';
+import { lockProducts, type ProductRow } from './product-locks.js';
 
 type Tx = Prisma.TransactionClient;
-type LockMode = 'FOR SHARE' | 'FOR UPDATE';
-
-interface ProductRow {
-  id: string;
-  name: string;
-  status: 'ACTIVE' | 'INACTIVE';
-}
-
-/**
- * Loads and locks the products of an entry, in id order, then checks they
- * exist and are active (BR-06). FOR SHARE lets entries run side by side while
- * blocking "deactivate this product" until we finish; FOR UPDATE also blocks
- * another entry for the same product (used by opening stock).
- */
-async function lockProducts(
-  tx: Tx,
-  ids: string[],
-  mode: LockMode,
-): Promise<Map<string, ProductRow>> {
-  const list = Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`));
-  const rows = await tx.$queryRaw<ProductRow[]>(
-    Prisma.sql`SELECT id, name, status::text AS status FROM products
-                WHERE id IN (${list}) ORDER BY id ${Prisma.raw(mode)}`,
-  );
-  const found = new Map(rows.map((r) => [r.id, r]));
-
-  const missing = ids.filter((id) => !found.has(id));
-  if (missing.length > 0) {
-    throw unprocessable('PRODUCT_NOT_FOUND', 'Some products do not exist', { productIds: missing });
-  }
-  const inactive = rows.filter((r) => r.status !== 'ACTIVE');
-  if (inactive.length > 0) {
-    throw unprocessable(
-      'PRODUCT_INACTIVE',
-      `Inactive products cannot be stocked: ${inactive.map((p) => p.name).join(', ')}`,
-      { productIds: inactive.map((p) => p.id) },
-    );
-  }
-  return found;
-}
-
 const byId = <T extends { productId: string }>(a: T, b: T) => (a.productId < b.productId ? -1 : 1);
 
 export async function openingStock(

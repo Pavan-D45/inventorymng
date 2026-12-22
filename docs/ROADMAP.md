@@ -12,8 +12,8 @@ We follow the stages in [00-how-professionals-build-software.md](00-how-professi
 | 6. Build: authentication | Login, roles, passwords | [stage-06-authentication.md](stage-06-authentication.md) | **Approved 2026-12-22** (v1.0) |
 | 7. Build: catalogue | Categories, products | [stage-07-catalogue.md](stage-07-catalogue.md) | **Approved 2026-12-22** (v1.0) |
 | 8. Build: employees | Employees and their logins | [stage-08-employees.md](stage-08-employees.md) | **Approved 2026-12-22** (v1.0) |
-| 9. Build: stock intake | Opening stock, receiving, adjustments, history | [stage-09-shop-stock.md](stage-09-shop-stock.md) | **Awaiting your review** |
-| 10. Build: allocation | Morning allocation | | To do |
+| 9. Build: stock intake | Opening stock, receiving, adjustments, history | [stage-09-shop-stock.md](stage-09-shop-stock.md) | **Approved 2026-12-22** (v1.0) |
+| 10. Build: allocation | Morning allocation | [stage-10-allocation.md](stage-10-allocation.md) | **Awaiting your review** |
 | 11. Build: daily return | Unsold / sold | | To do |
 | 12. Build: user interface | Admin web app, employee view-only pages | | To do |
 | 13. Testing | End-to-end tests of the daily cycle, acceptance testing with you | | To do |
