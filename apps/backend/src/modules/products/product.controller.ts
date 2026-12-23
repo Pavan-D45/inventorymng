@@ -15,9 +15,7 @@ export async function getOne(req: Request, res: Response) {
 }
 
 export async function create(req: Request, res: Response) {
-  if (!req.auth) throw unauthorized();
-  const body = createProductBody.parse(req.body);
-  res.status(201).json(await service.createProduct(body, req.auth.userId));
+  res.status(201).json(await service.createProduct(createProductBody.parse(req.body)));
 }
 
 export async function update(req: Request, res: Response) {

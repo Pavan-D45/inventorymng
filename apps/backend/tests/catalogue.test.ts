@@ -6,7 +6,6 @@
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
-import { createProduct } from '../src/modules/products/product.service.js';
 import { adminToken, employeeToken } from './helpers/auth.js';
 import { prisma, resetDatabase } from './helpers/db.js';
 
@@ -223,88 +222,6 @@ describe('US-06 add a product', () => {
       shopStock: 0,
       category: { id: c.id, name: 'Smartphones' },
     });
-  });
-
-  it('puts the opening stock in the shop and in the history (BR-02, BR-04)', async () => {
-    const c = await category();
-
-    const res = await api.post('/products', {
-      name: 'Oppo A5',
-      categoryId: c.id,
-      price: '30000',
-      lowStockLevel: 5,
-      openingStock: 12,
-    });
-
-    expect(res.status).toBe(201);
-    expect(res.body).toMatchObject({ shopStock: 12, employeeStock: 0, isLowStock: false });
-    expect((await api.get(`/products/${res.body.id}`)).body.shopStock).toBe(12);
-    const moves = await prisma.stockMovement.findMany({ where: { productId: res.body.id } });
-    expect(moves).toHaveLength(1);
-    expect(moves[0]).toMatchObject({
-      movementType: 'OPENING_STOCK',
-      quantity: 12,
-      sourceLocation: 'EXTERNAL',
-      destinationLocation: 'SHOP',
-      createdById: admin.user.id,
-    });
-  });
-
-  it('an opening stock of 0 writes no history, so it can still be entered later', async () => {
-    const c = await category();
-
-    const res = await api.post('/products', {
-      name: 'P',
-      categoryId: c.id,
-      price: '1',
-      openingStock: 0,
-    });
-
-    expect(res.status).toBe(201);
-    expect(await prisma.stockMovement.count()).toBe(0);
-  });
-
-  it.each([[-1], [1.5], ['12'], [1_000_001]])(
-    'refuses the opening stock %j and saves no product',
-    async (openingStock) => {
-      const c = await category();
-
-      const res = await api.post('/products', {
-        name: 'P',
-        categoryId: c.id,
-        price: '1',
-        openingStock,
-      });
-
-      expect(res.status).toBe(400);
-      expect(await prisma.product.count()).toBe(0);
-    },
-  );
-
-  it('if the stock cannot be saved, the product is not saved either', async () => {
-    const c = await category();
-    const nobody = '019b0000-0000-7000-8000-000000000000'; // makes the movement fail
-
-    await expect(
-      createProduct(
-        { name: 'P', categoryId: c.id, price: '1', lowStockLevel: 0, openingStock: 5 },
-        nobody,
-      ),
-    ).rejects.toThrow();
-
-    expect(await prisma.product.count()).toBe(0);
-    expect(await prisma.inventoryBalance.count()).toBe(0);
-  });
-
-  it('saving the same new product twice at once adds its stock only once', async () => {
-    const c = await category();
-    const body = { name: 'P', categoryId: c.id, price: '1', openingStock: 7 };
-
-    const both = await Promise.all([api.post('/products', body), api.post('/products', body)]);
-
-    expect(both.map((r) => r.status).sort()).toEqual([201, 409]);
-    const shop = await prisma.inventoryBalance.findMany();
-    expect(shop.map((b) => b.quantity)).toEqual([7]);
   });
 
   it('writes money as a string with two decimals', async () => {

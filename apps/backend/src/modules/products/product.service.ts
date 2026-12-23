@@ -7,7 +7,7 @@
  *  - employees see names and prices only (Q4, BR-15)
  *
  * Stock is never written here: only the inventory service (Stage 9) may
- * change balances (ADR-05). A new product's opening stock is handed to it.
+ * change balances (ADR-05). This module only reads them.
  */
 import type { Paginated, ProductDetailDto, ProductDto, ProductPublicDto } from '@em/shared';
 import { Prisma } from '../../generated/prisma/client.js';
@@ -16,7 +16,6 @@ import { isForeignKeyViolation, isUniqueViolation } from '../../lib/db-errors.js
 import { conflict, notFound, unprocessable } from '../../lib/errors.js';
 import { escapeLike } from '../../lib/validation.js';
 import type { AuthContext } from '../auth/auth.types.js';
-import { openNewProduct } from '../inventory/intake.service.js';
 import type { CreateProductBody, ListProductsQuery, UpdateProductBody } from './product.schema.js';
 
 type Tx = Prisma.TransactionClient;
@@ -181,12 +180,11 @@ export async function getProduct(id: string): Promise<ProductDetailDto> {
 
 // ---------------------------------------------------------------- create
 
-/** The product and its opening stock are saved together, or not at all. */
-export async function createProduct(body: CreateProductBody, userId: string): Promise<ProductDto> {
+export async function createProduct(body: CreateProductBody): Promise<ProductDto> {
   try {
     const product = await prisma.$transaction(async (tx) => {
       await requireActiveCategory(tx, body.categoryId);
-      const created = await tx.product.create({
+      return tx.product.create({
         data: {
           name: body.name,
           categoryId: body.categoryId,
@@ -195,10 +193,8 @@ export async function createProduct(body: CreateProductBody, userId: string): Pr
         },
         include,
       });
-      if (body.openingStock > 0) await openNewProduct(tx, created.id, body.openingStock, userId);
-      return created;
     });
-    return toDto(product, body.openingStock, 0);
+    return toDto(product, 0, 0); // a new product starts with no stock (US-06)
   } catch (err) {
     if (isUniqueViolation(err)) throw duplicate(body.name);
     throw err;

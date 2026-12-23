@@ -10,9 +10,14 @@ import { useList } from '../lib/queries';
 import { inputClass } from './ui';
 
 export function ProductPicker({
+  label = 'Add a product',
+  inDialog = false,
   chosen,
   onPick,
 }: {
+  label?: string;
+  /** A dialog would cut off a floating list, so there the list takes up room instead. */
+  inDialog?: boolean;
   /** Products already on the list; they are not offered again. */
   chosen: string[];
   onPick: (product: ProductDto) => void;
@@ -38,9 +43,9 @@ export function ProductPicker({
   };
 
   return (
-    <div className="relative max-w-md">
+    <div className={inDialog ? '' : 'relative max-w-md'}>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        Add a product
+        {label}
       </label>
       <input
         id={id}
@@ -79,7 +84,7 @@ export function ProductPicker({
           id={`${id}-list`}
           role="listbox"
           aria-label="Products"
-          className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-line bg-white py-1 shadow-lg"
+          className={`mt-1 w-full overflow-y-auto rounded-md border border-line bg-white py-1 ${inDialog ? 'max-h-48' : 'absolute z-10 max-h-72 shadow-lg'}`}
         >
           {options.length === 0 && (
             <li className="px-3 py-2 text-sm text-muted">

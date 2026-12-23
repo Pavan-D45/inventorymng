@@ -183,42 +183,51 @@ describe('allocate stock', () => {
   });
 });
 
-describe('add a product', () => {
-  const fill = async (quantity: string) => {
+describe('add stock from the products page', () => {
+  /** A server that remembers the shop's number, like the real one. */
+  const open = async () => {
+    let shopStock = 10;
     const calls = pretendServer((c) => {
       if (c.path === '/auth/me') return { json: admin };
-      if (c.path === '/categories') {
-        return { json: { items: [{ id: 'c1', name: 'Smartphones', isActive: true }] } };
+      if (c.path === '/categories') return { json: { items: [] } };
+      if (c.path === '/inventory/receipts') {
+        const [line] = c.body?.lines as { quantity: number }[];
+        shopStock += line!.quantity;
+        return { status: 201, json: { lines: [{ shopStockAfter: shopStock }] } };
       }
-      return { json: page([]) };
+      const product = { id: 'p1', name: 'Phone X', price: '1.00', status: 'ACTIVE', shopStock };
+      return { json: page([{ ...product, employeeStock: 0, category: { id: 'c', name: 'C' } }]) };
     });
     openApp('/products');
-    await screen.findByText(/No products yet/);
-    await click('Add product');
-    const dialog = within(screen.getByRole('dialog'));
-    await userEvent.type(dialog.getByLabelText('Name'), 'Oppo A5');
-    await userEvent.selectOptions(dialog.getByLabelText('Category'), 'c1');
-    await userEvent.type(dialog.getByLabelText('Price (₹)'), '30000');
-    if (quantity) await userEvent.type(dialog.getByLabelText('Quantity in the shop'), quantity);
-    await click('Add product');
+    await screen.findByRole('row', { name: /Phone X/ });
+    await click('Add stock');
     return calls;
   };
 
-  it('sends the quantity together with the product', async () => {
-    const calls = await fill('12');
-    expect(await screen.findByText('Product added with 12 in the shop')).toBeTruthy();
-    expect(posts(calls).map((c) => [c.path, c.body?.openingStock])).toEqual([['/products', 12]]);
+  it('asks for a product and a quantity, then the list shows the new number', async () => {
+    const calls = await open();
+    await userEvent.type(screen.getByLabelText('Product name'), 'phone');
+    await screen.findByRole('option', { name: /Phone X/ });
+    await userEvent.keyboard('{Enter}');
+    expect(document.activeElement).toBe(screen.getByLabelText('Quantity'));
+    await userEvent.keyboard('5{Enter}');
+
+    expect(await screen.findByText('5 added. Phone X: 15 in the shop')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() =>
+      expect(screen.getByRole('row', { name: /Phone X/ }).textContent).toContain('15'),
+    );
+    expect(posts(calls).map((c) => c.body)).toEqual([
+      { lines: [{ productId: 'p1', quantity: 5 }] },
+    ]);
   });
 
-  it('an empty quantity means none yet, and says so', async () => {
-    const calls = await fill('');
-    expect(await screen.findByText(/Product added with no stock/)).toBeTruthy();
-    expect(posts(calls)[0]?.body?.openingStock).toBe(0);
-  });
-
-  it('refuses a quantity that is not a whole number', async () => {
-    const calls = await fill('1.5');
-    expect(await screen.findByText('Enter a whole number, or leave it empty')).toBeTruthy();
+  it('saves nothing without a product or with a bad quantity', async () => {
+    const calls = await open();
+    await userEvent.type(screen.getByLabelText('Quantity'), '0');
+    await click('Add stock');
+    expect(screen.getByText('Choose a product from the list')).toBeTruthy();
+    expect(screen.getByText('Enter a whole number, 1 or more')).toBeTruthy();
     expect(posts(calls)).toHaveLength(0);
   });
 });

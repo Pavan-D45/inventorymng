@@ -24,7 +24,7 @@ All under `/api/v1`. **A** = admin, **E** = employee.
 | `PATCH /categories/{id}` | A | Rename, activate, deactivate | US-05 |
 | `GET /products` | A, E | List. Admin: stock and flags. Employee: names and prices only | US-09 |
 | `GET /products/{id}` | A | One product, with which employees hold it | US-09 |
-| `POST /products` | A | Create (optional `openingStock`, default 0; added 2026-12-23) | US-06 |
+| `POST /products` | A | Create (starts with 0 stock; add it with `POST /inventory/receipts`) | US-06 |
 | `PATCH /products/{id}` | A | Edit, activate, deactivate | US-07, 08 |
 | `DELETE /products/{id}` | A | Delete, only if it never had any history | US-08 |
 

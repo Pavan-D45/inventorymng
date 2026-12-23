@@ -21,8 +21,6 @@ export const createProductBody = z.object({
   categoryId: z.uuid(),
   price: priceInput,
   lowStockLevel: lowStockLevel.default(0),
-  /** Units already in the shop. Saved as an "opening stock" movement (US-15). */
-  openingStock: z.number().int().min(0).max(1_000_000).default(0),
 });
 
 export const updateProductBody = z

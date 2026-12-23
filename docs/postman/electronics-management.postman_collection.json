@@ -513,7 +513,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Galaxy A15 128GB\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"price\": \"14999.00\",\n  \"lowStockLevel\": 5,\n  \"openingStock\": 0\n}"
+              "raw": "{\n  \"name\": \"Galaxy A15 128GB\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"price\": \"14999.00\",\n  \"lowStockLevel\": 5\n}"
             }
           },
           "event": [

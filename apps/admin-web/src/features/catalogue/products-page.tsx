@@ -22,6 +22,7 @@ import {
 import { api } from '../../lib/api';
 import { formatMoney, formatNumber } from '../../lib/format';
 import { useGet, useList, useSave } from '../../lib/queries';
+import { AddStockDialog } from '../stock/add-stock-dialog';
 
 const noFilters = { q: '', categoryId: '', status: 'ACTIVE', lowStock: false };
 
@@ -29,6 +30,7 @@ export function ProductsPage() {
   const [filters, setFilters] = useState(noFilters);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<ProductDto | 'new' | null>(null);
+  const [addingStock, setAddingStock] = useState(false);
   const q = useDeferredValue(filters.q.trim());
   const categories = useGet<{ items: CategoryDto[] }>('/categories');
   const query = useList<Paginated<ProductDto>>('/products', {
@@ -47,7 +49,10 @@ export function ProductsPage() {
   return (
     <>
       <PageHeader title="Products">
-        <Button onClick={() => setEditing('new')}>Add product</Button>
+        <Button look="secondary" onClick={() => setEditing('new')}>
+          Add product
+        </Button>
+        <Button onClick={() => setAddingStock(true)}>Add stock</Button>
       </PageHeader>
       <Panel>
         <div className="grid items-end gap-3 border-b border-line p-4 sm:grid-cols-[2fr_1fr_1fr_auto]">
@@ -149,6 +154,7 @@ export function ProductsPage() {
           }
         </Loaded>
       </Panel>
+      {addingStock && <AddStockDialog onClose={() => setAddingStock(false)} />}
       {editing && (
         <ProductDialog
           product={editing === 'new' ? null : editing}
@@ -171,10 +177,6 @@ const schema = z.object({
     .string()
     .trim()
     .regex(/^\d{1,6}$/, 'Enter a whole number, 0 or more'),
-  openingStock: z
-    .string()
-    .trim()
-    .regex(/^\d{0,6}$/, 'Enter a whole number, or leave it empty'),
   status: z.enum(['ACTIVE', 'INACTIVE']),
 });
 
@@ -195,31 +197,20 @@ function ProductDialog({
       categoryId: product?.category.id ?? '',
       price: product?.price ?? '',
       lowStockLevel: String(product?.lowStockLevel ?? 5),
-      openingStock: '',
       status: product?.status ?? 'ACTIVE',
     },
   });
   const { errors } = form.formState;
-  const save = useSave(({ status, openingStock, ...v }: z.infer<typeof schema>) => {
+  const save = useSave(({ status, ...v }: z.infer<typeof schema>) => {
     const body = { ...v, lowStockLevel: Number(v.lowStockLevel) };
     return product
       ? api(`/products/${product.id}`, { method: 'PATCH', body: { ...body, status } })
-      : api('/products', {
-          method: 'POST',
-          body: { ...body, openingStock: Number(openingStock) },
-        });
+      : api('/products', { method: 'POST', body });
   });
   const submit = form.handleSubmit((v) =>
     save.mutate(v, {
       onSuccess: () => {
-        const units = Number(v.openingStock);
-        toast(
-          product
-            ? 'Product saved'
-            : units > 0
-              ? `Product added with ${formatNumber(units)} in the shop`
-              : 'Product added with no stock. Use "Receive stock" when it arrives.',
-        );
+        toast(product ? 'Product saved' : 'Product added. Use "Add stock" to enter its quantity.');
         onClose();
       },
     }),
@@ -262,15 +253,6 @@ function ProductDialog({
             {...form.register('lowStockLevel')}
           />
         </div>
-        {!product && (
-          <TextField
-            label="Quantity in the shop"
-            inputMode="numeric"
-            hint="How many you have now. Leave empty if none yet."
-            error={errors.openingStock?.message}
-            {...form.register('openingStock')}
-          />
-        )}
         {product && (
           <SelectField label="Status" {...form.register('status')}>
             <option value="ACTIVE">Active</option>
