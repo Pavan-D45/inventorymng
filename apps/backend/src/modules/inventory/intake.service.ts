@@ -43,6 +43,19 @@ export async function openingStock(
   });
 }
 
+/**
+ * Opening stock of a product created in this same transaction (US-06). Nobody
+ * else can see the product yet, so it needs no lock and has no history to check.
+ */
+export async function openNewProduct(
+  tx: Tx,
+  productId: string,
+  quantity: number,
+  userId: string,
+): Promise<void> {
+  await enter(tx, 'OPENING_STOCK', [{ productId, quantity }], new Map(), userId, null);
+}
+
 export async function receiveStock(body: ReceiptBody, userId: string): Promise<StockEntryResult> {
   return prisma.$transaction(async (tx) => {
     const products = await lockProducts(tx, body.lines.map((l) => l.productId).sort(), 'FOR SHARE');

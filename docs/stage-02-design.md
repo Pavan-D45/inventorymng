@@ -433,7 +433,7 @@ Logging out (US-04) is done by the app discarding the token; whether the server 
 | `POST /categories` | A | Create | US-05 |
 | `PATCH /categories/{id}` | A | Rename, activate, deactivate | US-05 |
 | `GET /products` | A, E | List with stock; `q`, `categoryId`, `status`, `lowStock=true`, paging | US-09 |
-| `POST /products` | A | Create | US-06 |
+| `POST /products` | A | Create, with optional `openingStock` | US-06, US-15 |
 | `GET /products/{id}` | A | One product with shop stock, stock with employees | US-09 |
 | `PATCH /products/{id}` | A | Edit, activate, deactivate | US-07, 08 |
 | `DELETE /products/{id}` | A | Delete if it never had a movement | US-08 |

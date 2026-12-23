@@ -96,7 +96,8 @@ async function seed() {
   const ids: string[] = [];
   for (const [name, category, price, lowStockLevel] of products) {
     const categoryId = categoryIds.get(category)!;
-    ids.push((await createProduct({ name, categoryId, price, lowStockLevel })).id);
+    const body = { name, categoryId, price, lowStockLevel, openingStock: 0 };
+    ids.push((await createProduct(body, admin.id)).id);
   }
   await receiveStock(
     {

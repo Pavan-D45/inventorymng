@@ -183,6 +183,46 @@ describe('allocate stock', () => {
   });
 });
 
+describe('add a product', () => {
+  const fill = async (quantity: string) => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path === '/categories') {
+        return { json: { items: [{ id: 'c1', name: 'Smartphones', isActive: true }] } };
+      }
+      return { json: page([]) };
+    });
+    openApp('/products');
+    await screen.findByText(/No products yet/);
+    await click('Add product');
+    const dialog = within(screen.getByRole('dialog'));
+    await userEvent.type(dialog.getByLabelText('Name'), 'Oppo A5');
+    await userEvent.selectOptions(dialog.getByLabelText('Category'), 'c1');
+    await userEvent.type(dialog.getByLabelText('Price (₹)'), '30000');
+    if (quantity) await userEvent.type(dialog.getByLabelText('Quantity in the shop'), quantity);
+    await click('Add product');
+    return calls;
+  };
+
+  it('sends the quantity together with the product', async () => {
+    const calls = await fill('12');
+    expect(await screen.findByText('Product added with 12 in the shop')).toBeTruthy();
+    expect(posts(calls).map((c) => [c.path, c.body?.openingStock])).toEqual([['/products', 12]]);
+  });
+
+  it('an empty quantity means none yet, and says so', async () => {
+    const calls = await fill('');
+    expect(await screen.findByText(/Product added with no stock/)).toBeTruthy();
+    expect(posts(calls)[0]?.body?.openingStock).toBe(0);
+  });
+
+  it('refuses a quantity that is not a whole number', async () => {
+    const calls = await fill('1.5');
+    expect(await screen.findByText('Enter a whole number, or leave it empty')).toBeTruthy();
+    expect(posts(calls)).toHaveLength(0);
+  });
+});
+
 describe('who sees what', () => {
   it('an employee gets only their own pages, whatever address they type', async () => {
     const calls = pretendServer((c) =>

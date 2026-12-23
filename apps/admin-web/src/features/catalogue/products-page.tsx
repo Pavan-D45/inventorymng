@@ -171,6 +171,10 @@ const schema = z.object({
     .string()
     .trim()
     .regex(/^\d{1,6}$/, 'Enter a whole number, 0 or more'),
+  openingStock: z
+    .string()
+    .trim()
+    .regex(/^\d{0,6}$/, 'Enter a whole number, or leave it empty'),
   status: z.enum(['ACTIVE', 'INACTIVE']),
 });
 
@@ -191,20 +195,31 @@ function ProductDialog({
       categoryId: product?.category.id ?? '',
       price: product?.price ?? '',
       lowStockLevel: String(product?.lowStockLevel ?? 5),
+      openingStock: '',
       status: product?.status ?? 'ACTIVE',
     },
   });
   const { errors } = form.formState;
-  const save = useSave(({ status, ...v }: z.infer<typeof schema>) => {
+  const save = useSave(({ status, openingStock, ...v }: z.infer<typeof schema>) => {
     const body = { ...v, lowStockLevel: Number(v.lowStockLevel) };
     return product
       ? api(`/products/${product.id}`, { method: 'PATCH', body: { ...body, status } })
-      : api('/products', { method: 'POST', body });
+      : api('/products', {
+          method: 'POST',
+          body: { ...body, openingStock: Number(openingStock) },
+        });
   });
   const submit = form.handleSubmit((v) =>
     save.mutate(v, {
       onSuccess: () => {
-        toast(product ? 'Product saved' : 'Product added. Receive stock to fill the shelf.');
+        const units = Number(v.openingStock);
+        toast(
+          product
+            ? 'Product saved'
+            : units > 0
+              ? `Product added with ${formatNumber(units)} in the shop`
+              : 'Product added with no stock. Use "Receive stock" when it arrives.',
+        );
         onClose();
       },
     }),
@@ -247,6 +262,15 @@ function ProductDialog({
             {...form.register('lowStockLevel')}
           />
         </div>
+        {!product && (
+          <TextField
+            label="Quantity in the shop"
+            inputMode="numeric"
+            hint="How many you have now. Leave empty if none yet."
+            error={errors.openingStock?.message}
+            {...form.register('openingStock')}
+          />
+        )}
         {product && (
           <SelectField label="Status" {...form.register('status')}>
             <option value="ACTIVE">Active</option>

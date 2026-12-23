@@ -151,10 +151,10 @@ Employees never enter anything. Everything is recorded by the admin.
 
 **US-06 Add a product** · Must
 *As an admin, I want to add a product with its name, category and price, so that I can stock it.*
-- Required: name, category, price. Optional: low-stock level (default 0).
+- Required: name, category, price. Optional: low-stock level (default 0), quantity already in the shop (default 0).
 - Name is unique, ignoring capital letters.
 - Price is 0 or more, with at most 2 decimal places.
-- A new product starts with 0 shop stock. Stock is added only through opening stock (US-15) or receiving (US-16).
+- A quantity typed while adding a product is saved as its opening stock (US-15), together with the product or not at all. Later stock is added only by receiving (US-16). *(Changed 2026-12-23 at the product owner's request; before, a new product always started with 0.)*
 
 **US-07 Edit a product** · Must
 - Name, category, price and low-stock level can be changed.

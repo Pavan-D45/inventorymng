@@ -104,6 +104,8 @@ Employees may not use the admin endpoints, so they got their own, read-only:
 
 **Logging out wipes the loaded data,** so the next person at the same computer cannot see it.
 
+**Adding a product can include its quantity** (added after your first try of the demo). The number is not simply written on the product: it is saved as an "Opening stock" movement, so the history still explains every unit. Product and stock are saved in one transaction, so there is never a product with half its data. Saving twice is refused because the name already exists. When *editing* a product there is no quantity box, on purpose: more stock arrives through **Receive stock**, which leaves a record.
+
 ### Differences from the Stage 2 sketches
 
 | Sketch | Built | Why |
@@ -119,10 +121,11 @@ Employees may not use the admin endpoints, so they got their own, read-only:
 | Where | Count | What |
 |---|---:|---|
 | Backend, new `/me` | 8 | Own data only, `404` for others, closed until the password is changed |
-| Backend, all | 304 | Everything from before still passes |
-| Website, new | 18 | Real screens against a pretend server |
+| Backend, opening stock with a new product | 8 | Shop number, history line, bad numbers, all or nothing, saved twice at once |
+| Backend, all | 312 | Everything from before still passes |
+| Website, new | 21 | Real screens against a pretend server |
 
-**Sabotage:** six protections were broken on purpose (two in `/me`, four in the website: save key, still numbers, recounting, forced password). Every one was caught.
+**Sabotage:** seven protections were broken on purpose (two in `/me`, one in adding a product with stock, four in the website: save key, still numbers, recounting, forced password). Every one was caught.
 
 **By hand, in a real browser:** the whole story of section 1, plus receiving stock, cancelling an allocation, creating a login, a first login with a temporary password, a duplicate name, a wrong password, and a second admin changing the stock in the middle of a count. Employee and admin pages were checked at 360 pixels wide.
 
