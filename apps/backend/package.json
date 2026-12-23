@@ -19,7 +19,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "db:doc": "tsx --env-file=.env scripts/db-schema-doc.ts",
-    "admin:create": "tsx --env-file=.env scripts/create-admin.ts"
+    "admin:create": "tsx --env-file=.env scripts/create-admin.ts",
+    "demo": "tsx --env-file=.env scripts/demo.ts"
   },
   "dependencies": {
     "@em/shared": "0.1.0",

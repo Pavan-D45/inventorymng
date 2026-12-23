@@ -1,4 +1,4 @@
-/** /api/v1/employees: admin only. Employees see their own data through /me (Stage 12). */
+/** /api/v1/employees: admin only. Employees see their own data through /me . */
 import { Router } from 'express';
 import { authenticate, requireRole } from '../auth/auth.middleware.js';
 import * as controller from './employee.controller.js';

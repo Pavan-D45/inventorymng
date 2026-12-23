@@ -250,3 +250,9 @@ export interface ReturnDto extends ReturnSummaryDto {
   }[];
   createdBy: { id: string; login: string };
 }
+
+// ---- The employee's own view (Stage 12) ----
+
+/** What an employee sees of their own documents: not which admin recorded them. */
+export type MyAllocationDto = Omit<AllocationDto, 'createdBy' | 'cancelledBy'>;
+export type MyReturnDto = Omit<ReturnDto, 'createdBy'>;

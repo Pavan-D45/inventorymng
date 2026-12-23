@@ -9,7 +9,7 @@ Later phases will add sales, retailers, payments, purchases and reporting.
 | Path                   | What                                                           |
 | ---------------------- | -------------------------------------------------------------- |
 | `apps/backend`         | REST API: Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL |
-| `apps/admin-web`       | Admin and employee web app (Phase 10)                          |
+| `apps/admin-web`       | Web app: React 19, Vite, Tailwind                              |
 | `apps/employee-mobile` | Expo employee app (Phase 12)                                   |
 | `packages/shared`      | Enums and API types shared by all apps                         |
 | `docs/`                | Design and a guide for each phase                              |
@@ -29,6 +29,7 @@ Copy-Item apps\backend\.env.example apps\backend\.env   # then edit DATABASE_URL
 npm run db:migrate
 npm run db:seed
 npm run dev          # API on http://localhost:4000/api
+npm run dev:web      # website on http://localhost:5173 (second terminal)
 npm test
 ```
 
@@ -37,9 +38,11 @@ npm test
 | Script                            | Does                                                         |
 | --------------------------------- | ------------------------------------------------------------ |
 | `npm run dev`                     | Builds `shared`, starts the API with auto-restart            |
-| `npm test`                        | Runs all backend tests against a separate `_test` database   |
+| `npm run dev:web`                 | Starts the website; it needs the API running                 |
+| `npm run demo`                    | Everything at once, with sample data in its own database     |
+| `npm test`                        | Runs all tests; the backend uses a separate `_test` database |
 | `npm run typecheck`               | Type-checks without running                                  |
-| `npm run build`                   | Compiles for production into `apps/backend/dist`             |
+| `npm run build`                   | Compiles the API and the website for production              |
 | `npm run db:migrate`              | Applies database migrations (development)                    |
 | `npm run db:seed`                 | Loads starting data                                          |
 | `npm run db:studio`               | Opens Prisma Studio to browse the database                   |
@@ -61,4 +64,5 @@ Start with the [roadmap](docs/ROADMAP.md): the project follows the professional 
 - [Stage 9: Shop stock](docs/stage-09-shop-stock.md)
 - [Stage 10: Allocation](docs/stage-10-allocation.md)
 - [Stage 11: Daily return](docs/stage-11-daily-return.md)
+- [Stage 12a: The website](docs/stage-12a-website.md)
 - Earlier work, to be folded into the stage documents: [analysis and design](docs/01-analysis-and-design.md), [backend setup](docs/02-phase-3-backend-setup.md)

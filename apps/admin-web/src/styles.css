@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/* The design tokens. Change the look of the whole app here. */
+@theme {
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --color-page: #f4f6f4;
+  --color-ink: #16211d;
+  --color-muted: #56645e;
+  --color-line: #d9e0dc;
+  --color-brand: #17453b;
+  --color-brand-dark: #0f332b;
+  --color-brand-soft: #e3eee9;
+  --color-warn: #8a4b00;
+  --color-warn-soft: #fdf0dc;
+  --color-bad: #a3261c;
+  --color-bad-soft: #fbe9e7;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(15 33 27 / 0.45);
+}
+
+/* Money and quantities line up when every digit has the same width. */
+td,
+input {
+  font-variant-numeric: tabular-nums;
+}

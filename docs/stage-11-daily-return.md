@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-22, US-23, BR-10…14), Stage 2 section 5.3, Stage 10 (idempotency, lock order) |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-23 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner (2026-12-23)** |
 
 > **What is this stage?** The evening half of the daily cycle. Ravi comes back; the admin counts what is **unsold**; the system works out what was **sold**, puts the unsold stock back on the shop shelf, records the sale at **the price of that moment**, and leaves Ravi holding **nothing**. With this stage the backend does the whole day: stock in → allocate → return.
 >

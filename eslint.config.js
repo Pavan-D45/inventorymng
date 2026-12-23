@@ -4,6 +4,7 @@
  */
 import js from '@eslint/js';
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
@@ -78,6 +79,13 @@ export default tseslint.config(
         },
       ],
     },
+  },
+
+  // The web app runs in a browser and follows the rules of React hooks.
+  {
+    files: ['apps/admin-web/{src,tests}/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat['recommended-latest']],
+    languageOptions: { globals: globals.browser },
   },
 
   // Scripts and tests may print.

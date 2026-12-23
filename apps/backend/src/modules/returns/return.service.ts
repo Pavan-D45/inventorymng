@@ -290,8 +290,9 @@ export async function listReturns(q: ListReturnsQuery): Promise<Paginated<Return
   return { items: rows.map(toSummary), page: q.page, pageSize: q.pageSize, total };
 }
 
-export async function getReturn(id: string): Promise<ReturnDto> {
-  const r = await prisma.stockReturn.findUnique({ where: { id }, include });
+/** With `employeeId`, someone else's document counts as not found (BR-15). */
+export async function getReturn(id: string, employeeId?: string): Promise<ReturnDto> {
+  const r = await prisma.stockReturn.findFirst({ where: { id, employeeId }, include });
   if (!r) throw notFound('Return not found');
   return toDto(r);
 }

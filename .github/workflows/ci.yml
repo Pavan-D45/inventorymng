@@ -66,5 +66,8 @@ jobs:
       - name: Tests
         run: npm test
 
+      - name: Build (API and website)
+        run: npm run build
+
       - name: Dependency security audit
         run: npm audit --audit-level=high

@@ -12,10 +12,10 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "npm run build --workspace @em/shared && npm run build --workspace @em/backend",
+    "build": "npm run build --workspace @em/shared && npm run build --workspace @em/backend && npm run build --workspace @em/admin-web",
     "dev": "npm run build --workspace @em/shared && npm run dev --workspace @em/backend",
-    "test": "npm run build --workspace @em/shared && npm run test --workspace @em/backend",
-    "typecheck": "npm run build --workspace @em/shared && npm run typecheck --workspace @em/backend",
+    "test": "npm run build --workspace @em/shared && npm run test --workspace @em/backend && npm run test --workspace @em/admin-web",
+    "typecheck": "npm run build --workspace @em/shared && npm run typecheck --workspace @em/backend && npm run typecheck --workspace @em/admin-web",
     "db:migrate": "npm run db:migrate --workspace @em/backend",
     "db:seed": "npm run db:seed --workspace @em/backend",
     "db:studio": "npm run db:studio --workspace @em/backend",
@@ -25,13 +25,17 @@
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
     "db:doc": "npm run db:doc --workspace @em/backend",
-    "admin:create": "npm run admin:create --workspace @em/backend --"
+    "admin:create": "npm run admin:create --workspace @em/backend --",
+    "dev:web": "npm run build --workspace @em/shared && npm run dev --workspace @em/admin-web",
+    "demo": "npm run build --workspace @em/shared && npm run demo --workspace @em/backend --"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@testing-library/dom": "10.4.1",
     "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.0",
     "prettier": "3.10.3",
     "typescript": "5.9.3",

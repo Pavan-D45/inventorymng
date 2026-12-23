@@ -17,7 +17,10 @@ function testDatabaseUrl(): string {
     throw new Error('DATABASE_URL is not set. Copy .env.example to .env first.');
   }
   const url = new URL(process.env.DATABASE_URL);
-  url.pathname = `${url.pathname}_test`;
+  // Test files share a database, so they cannot run side by side in one. To run
+  // parts of the suite in parallel, give each part its own: TEST_DB_PART=1, 2...
+  const part = process.env.TEST_DB_PART;
+  url.pathname = `${url.pathname}${part ? `_p${part}` : ''}_test`;
   return url.toString();
 }
 
