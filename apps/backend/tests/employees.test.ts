@@ -301,7 +301,14 @@ describe('US-10 / US-14 list and profile', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.items).toEqual([
-      { productId: p.id, name: p.name, price: '2500.00', quantity: 3, value: '7500.00' },
+      {
+        productId: p.id,
+        name: p.name,
+        price: '2500.00',
+        quantity: 3,
+        value: '7500.00',
+        enteredSold: 0,
+      },
     ]);
   });
 

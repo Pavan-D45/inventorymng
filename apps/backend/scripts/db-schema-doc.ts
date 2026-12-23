@@ -40,6 +40,11 @@ const tables: { name: string; purpose: string }[] = [
     purpose: 'Per product: held, unsold, sold and the price that day (BR-10, BR-12).',
   },
   {
+    name: 'sales',
+    purpose:
+      'Each sale an employee entered and how the customer paid. Does not move stock (US-26…28).',
+  },
+  {
     name: 'stock_entries',
     purpose:
       'One row per opening stock, receipt or correction, so a repeated save counts once (BR-14).',

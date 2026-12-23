@@ -79,6 +79,7 @@ async function seed() {
   const { receiveStock } = await import('../src/modules/inventory/intake.service.js');
   const { createEmployee } = await import('../src/modules/employees/employee.service.js');
   const { createAllocation } = await import('../src/modules/allocations/allocation.service.js');
+  const { createSale } = await import('../src/modules/sales/sale.service.js');
   const { createReturn } = await import('../src/modules/returns/return.service.js');
 
   const admin = await prisma.user.create({
@@ -144,6 +145,18 @@ async function seed() {
     [1, 6],
     [5, 2],
   ]);
+  // What Ravi entered during the day. One charger is forgotten, so the owner sees a difference.
+  const sold = (p: number, quantity: number, paymentMethod: 'CASH' | 'UPI' | 'CARD') =>
+    createSale(
+      ravi.id,
+      { productId: ids[p]!, quantity, paymentMethod, priceSeen: products[p]![2] },
+      randomUUID(),
+    );
+  await sold(0, 4, 'UPI');
+  await sold(0, 1, 'CARD');
+  await sold(0, 2, 'CASH');
+  await sold(8, 10, 'CASH');
+  await sold(8, 8, 'UPI');
   await createReturn(
     {
       employeeId: ravi.id,
@@ -165,6 +178,7 @@ async function seed() {
     prisma.$executeRaw`ALTER TABLE stock_movements ENABLE TRIGGER stock_movements_append_only`,
     prisma.$executeRaw`UPDATE stock_allocations SET created_at = created_at - interval '1 day', allocation_date = allocation_date - 1`,
     prisma.$executeRaw`UPDATE stock_returns SET created_at = created_at - interval '1 day', return_date = return_date - 1`,
+    prisma.$executeRaw`UPDATE sales SET created_at = created_at - interval '1 day', sale_date = sale_date - 1`,
   ]);
 }
 

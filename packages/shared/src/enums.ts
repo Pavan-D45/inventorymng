@@ -50,6 +50,15 @@ export const MovementType = {
 } as const;
 export type MovementType = (typeof MovementType)[keyof typeof MovementType];
 
+/** How a customer paid the employee. */
+export const PaymentMethod = {
+  CASH: 'CASH',
+  UPI: 'UPI',
+  CARD: 'CARD',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+} as const;
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
+
 export const AllocationStatus = {
   COMPLETED: 'COMPLETED',
   CANCELLED: 'CANCELLED',

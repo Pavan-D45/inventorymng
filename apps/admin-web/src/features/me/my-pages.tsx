@@ -1,4 +1,4 @@
-/** The employee's own pages (US-25). Everything here only reads. */
+/** The employee's own pages (US-25). Everything here only reads; sales are in features/sales. */
 import type {
   AllocationSummaryDto,
   EmployeeProfileDto,
@@ -11,19 +11,25 @@ import type {
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { LogoutEverywhere, PasswordForm } from '../../auth/password-page';
-import { Empty, Loaded, PageHeader, Pager, Panel, Table } from '../../components/ui';
+import { Button, Empty, Loaded, PageHeader, Pager, Panel, Table } from '../../components/ui';
 import { formatDate, formatNumber, plural } from '../../lib/format';
 import { useGet, useList } from '../../lib/queries';
 import { AllocationView } from '../allocations/allocation-page';
 import { StatusTag } from '../allocations/allocations-page';
+import { RecordSaleDialog } from '../sales/record-sale-dialog';
 import { ReturnView } from '../returns/return-page';
 import { ReturnsTable } from '../returns/returns-page';
 
 export function MyStockPage() {
   const query = useGet<{ items: HeldStockItemDto[] }>('/me/stock');
+  const [recording, setRecording] = useState(false);
+  const total = (items: HeldStockItemDto[], pick: (i: HeldStockItemDto) => number) =>
+    formatNumber(items.reduce((n, i) => n + pick(i), 0));
   return (
     <>
-      <PageHeader title="Stock I hold" />
+      <PageHeader title="Stock I hold">
+        <Button onClick={() => setRecording(true)}>Record sale</Button>
+      </PageHeader>
       <Panel>
         <Loaded query={query}>
           {({ items }) =>
@@ -36,23 +42,24 @@ export function MyStockPage() {
                 rowKey={(i) => i.productId}
                 columns={[
                   { header: 'Product', cell: (i) => i.name },
+                  { header: 'Taken', right: true, cell: (i) => formatNumber(i.quantity) },
+                  { header: 'Sold', right: true, cell: (i) => formatNumber(i.enteredSold) },
                   {
-                    header: 'Units',
+                    header: 'Left',
                     right: true,
                     cell: (i) => (
-                      <span className="text-lg font-semibold">{formatNumber(i.quantity)}</span>
+                      <span className="text-lg font-semibold">
+                        {formatNumber(i.quantity - i.enteredSold)}
+                      </span>
                     ),
                   },
                 ]}
                 footer={
-                  <tr>
-                    <td className="px-4 py-3">{plural(items.length, 'product')}</td>
-                    <td className="px-4 py-3 text-right">
-                      {plural(
-                        items.reduce((n, i) => n + i.quantity, 0),
-                        'unit',
-                      )}
-                    </td>
+                  <tr className="text-right">
+                    <td className="px-4 py-3 text-left">{plural(items.length, 'product')}</td>
+                    <td className="px-4 py-3">{total(items, (i) => i.quantity)}</td>
+                    <td className="px-4 py-3">{total(items, (i) => i.enteredSold)}</td>
+                    <td className="px-4 py-3">{total(items, (i) => i.quantity - i.enteredSold)}</td>
                   </tr>
                 }
               />
@@ -60,6 +67,7 @@ export function MyStockPage() {
           }
         </Loaded>
       </Panel>
+      {recording && <RecordSaleDialog onClose={() => setRecording(false)} />}
     </>
   );
 }

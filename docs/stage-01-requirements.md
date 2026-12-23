@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Project | Electronics shop: inventory and employee stock system |
-| Version | **1.0, approved** |
+| Version | **1.1, approved** (1.0 on 2026-12-21; sales and payment methods added 2026-12-23) |
 | Date | 2026-12-21 |
 | Status | **Approved by the product owner**, with the proposed answers to Q1–Q5 |
 
@@ -58,7 +58,8 @@ Employees never enter anything. Everything is recorded by the admin.
 > **What this section is:** a fence around version 1. "Out of scope" is just as important as "in scope": it stops the project growing forever.
 
 ### 3.1 In scope (version 1)
-- Login for admins and employees; employees can only view their own data
+- Login for admins and employees; employees see only their own data
+- Employees record each sale and how the customer paid; the admin sees the amount received per day
 - Categories and products (name, category, price, low-stock level)
 - Employees and their login accounts
 - Opening stock, receiving new stock, correcting stock
@@ -72,7 +73,7 @@ Employees never enter anything. Everything is recorded by the admin.
 | Excluded | Why / when |
 |---|---|
 | Sales invoices, customers, GST | Later phase |
-| Collecting money from employees, payments | Later phase |
+| Checking that money really arrived (bank or UPI statements), cash hand-over from employees, credit | Later phase. The app records what the employee *entered* |
 | Suppliers and purchase orders | Later phase; receiving stock is recorded as a quantity only |
 | Damaged and missing stock | Removed by the owner: stock is either unsold or sold |
 | Serial numbers / IMEI | Later phase; quantities only now |
@@ -126,7 +127,7 @@ Employees never enter anything. Everything is recorded by the admin.
 - An inactive account cannot log in.
 - After 5 failed attempts within 15 minutes, that login is blocked for 15 minutes.
 
-**US-02 Employee login (view-only)** · Must
+**US-02 Employee login** · Must
 *As an employee, I want to log in on my phone, so that I can see the stock I hold.*
 - Opens the employee home page, not the admin dashboard.
 - Any attempt to open an admin page or call an admin function is refused.
@@ -254,10 +255,32 @@ Employees never enter anything. Everything is recorded by the admin.
 - Clicking "Save" twice creates only one return.
 - A confirmation step shows the totals before saving.
 - A saved return cannot be edited (BR-13).
+- The screen compares units sold with the sales the employee entered. A difference is a **warning**; saving is still allowed (BR-20).
 
 **US-23 Return list** · Must
 - List with number, date, employee, units held, unsold, sold.
 - Open one to see each product's held, unsold, sold, and price.
+
+### Epic G: Sales and payments (added 2026-12-23)
+
+**US-26 Record a sale** · Must
+*As an employee, I want to record each sale and how the customer paid, so that the owner knows where the money is.*
+- I choose a product I hold, a quantity and one method: **Cash, UPI, Card or Bank transfer**.
+- The amount is quantity × list price. I cannot change it.
+- **Given** I hold 5 Phone X and already entered 4 sold, **when** I enter 2 more, **then** it is refused: "only 1 left to sell".
+- If the price changed after I opened the form, saving is refused and the new amount is shown.
+- Saving twice (double click, retry) records one sale.
+
+**US-27 Cancel a wrong sale** · Must
+- Only my own sale, with a reason, and only until the return that covers it is recorded.
+- A cancelled sale stays visible, marked "Cancelled", and no longer counts.
+
+**US-28 Amount received** · Must
+*As an admin, I want to see the money received on a day.*
+- The dashboard shows today's total and the amount per payment method.
+- A Sales page shows any dates: totals per method, per employee, and every sale.
+- The dashboard lists returns of the last 7 days where the sales entered do not match the units sold.
+- An employee sees their own sales and totals, never another's.
 
 ### Epic F: Dashboards
 
@@ -296,9 +319,13 @@ Employees never enter anything. Everything is recorded by the admin.
 | BR-11 | After a daily return the employee holds nothing. |
 | BR-12 | Each return line keeps the product's price at that moment. Later price changes do not change past records. |
 | BR-13 | Saved allocations and returns cannot be edited. An allocation can be cancelled under the conditions of US-20. |
-| BR-14 | Saving the same allocation or return twice (double click, retry) has the effect of saving it once. |
-| BR-15 | Employees can only view, and only their own data. The server enforces this, not just the screens. |
+| BR-14 | Saving the same allocation, return, stock entry or sale twice (double click, retry) has the effect of saving it once. |
+| BR-15 | Employees see only their own data, and can change only one thing: their own sales (US-26, US-27). The server enforces this, not just the screens. |
 | BR-16 | Category and product names, logins and emails are unique ignoring capital letters. |
+| BR-17 | An employee can never have more units entered as sold than they hold. |
+| BR-18 | A sale keeps the list price of that moment. The amount is always quantity × that price. |
+| BR-19 | A sale is never edited or deleted. It can be cancelled with a reason, until the return that covers it is recorded. |
+| BR-20 | Entering a sale does not move stock; the admin's evening count does. If the two disagree, the return can still be saved and the difference stays visible. |
 
 ---
 
@@ -399,6 +426,7 @@ Employees never enter anything. Everything is recorded by the admin.
 | Date | Version | Change |
 |---|---|---|
 | 2026-12-21 | 1.0 | Approved. Q1–Q5 accepted as proposed |
+| 2026-12-23 | 1.1 | Requested by the owner: employees record sales with a payment method, the owner sees the amount received per day. New: US-26 to US-28, BR-17 to BR-20. Changed: US-02, US-22, BR-14, BR-15, and Q3 (payments are now recorded) |
 
 ## 11. What happens next
 

@@ -455,6 +455,9 @@ Employees may list products to see names and prices (Q4), without other employee
 | `GET /employees/{id}/returns` | A | Return history | US-14 |
 | `GET /me/stock`, `/me/allocations`, `/me/returns` | E | The same, **for the logged-in employee only**; the identity comes from the token | US-25 |
 | `GET /me/profile` | E | Own profile | US-25 |
+| `POST /me/sales` | E | Record a sale with its payment method (needs Idempotency-Key) | US-26 |
+| `POST /me/sales/{id}/cancel` | E | Cancel an own, open sale with a reason | US-27 |
+| `GET /me/sales`, `/me/sales/summary` | E | Own sales and totals | US-28 |
 
 **Shop stock**
 
@@ -481,6 +484,7 @@ Employees may list products to see names and prices (Q4), without other employee
 
 | Method and path | Who | Purpose | Story |
 |---|---|---|---|
+| `GET /sales`, `/sales/summary` | A | Sales and money received; `employeeId`, `from`, `to`, `paymentMethod` | US-28 |
 | `GET /dashboard` | A | The figures of US-24 | US-24 |
 | `GET /health` | P | Server and database status | NFR-19 |
 
@@ -712,6 +716,8 @@ Login · Change password · Category list with inline add · Product form · Emp
 | US-23 | Return list, detail | `GET /returns` | returns |
 | US-24 | Dashboard | `GET /dashboard` | all, read-only |
 | US-25 | Employee home | `/me/…` | balances, allocations, returns |
+| US-26, US-27 | Record and cancel a sale | `/me/sales` | sales, balances |
+| US-28 | Amount received | `/sales`, `/sales/summary`, `/dashboard` | sales, returns |
 
 Business rules: BR-01…03 → section 6 and constraints 7.2 · BR-04…08 → services of products, employees, inventory · BR-09 → section 4 and 5.2 · BR-10…14 → 5.3, 6 · BR-15 → 8.2 `/me`, 8.4 · BR-16 → 7.2. Every NFR maps to section 6 (integrity), section 5.1 (security), or later stages (deployment, backups: Stage 15–16).
 

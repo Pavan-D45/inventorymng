@@ -1,6 +1,6 @@
 import type { MyReturnDto, ReturnDto } from '@em/shared';
 import { Link, useParams } from 'react-router';
-import { Loaded, PageHeader, Panel, Table } from '../../components/ui';
+import { Alert, Loaded, PageHeader, Panel, Table } from '../../components/ui';
 import { formatDate, formatDateTime, formatMoney, formatNumber } from '../../lib/format';
 import { useGet } from '../../lib/queries';
 
@@ -22,6 +22,12 @@ export function ReturnView({
           {r.employee.fullName} ({r.employee.code})
         </span>
       </div>
+      {showMoney && r.items.some((i) => i.enteredSold !== i.sold) && (
+        <Alert tone="warn">
+          The sales {r.employee.fullName} entered do not match the units sold. See the column “Sales
+          entered”.
+        </Alert>
+      )}
       <Panel>
         <Table
           caption={`Products in ${r.number}`}
@@ -40,6 +46,20 @@ export function ReturnView({
                     right: true,
                     cell: (i: Item) => formatMoney(i.soldValue),
                   },
+                  {
+                    header: 'Sales entered',
+                    right: true,
+                    cell: (i: Item) => (
+                      <span className={i.enteredSold === i.sold ? '' : 'font-semibold text-warn'}>
+                        {formatNumber(i.enteredSold)}
+                      </span>
+                    ),
+                  },
+                  {
+                    header: 'Received',
+                    right: true,
+                    cell: (i: Item) => formatMoney(i.received),
+                  },
                 ]
               : []),
           ]}
@@ -53,6 +73,8 @@ export function ReturnView({
                 <>
                   <td />
                   <td className="px-4 py-3">{formatMoney(r.totalSoldValue)}</td>
+                  <td className="px-4 py-3">{formatNumber(r.totalEnteredSold)}</td>
+                  <td className="px-4 py-3">{formatMoney(r.totalReceived)}</td>
                 </>
               )}
             </tr>

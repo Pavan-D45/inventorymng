@@ -2,7 +2,7 @@
 
 > **Generated** from the live PostgreSQL database by `npm run db:doc --workspace @em/backend`. Do not edit by hand: change a migration, apply it, and regenerate.
 
-PostgreSQL 17.12 · 12 tables · 6 enums
+PostgreSQL 17.12 · 13 tables · 7 enums
 
 Migrations applied:
 
@@ -10,6 +10,7 @@ Migrations applied:
 - `20261222000000_fix_ledger_trigger_errcode`
 - `20261222000100_add_login_lockout`
 - `20261223000000_add_stock_entries`
+- `20261223010000_add_sales`
 
 ## Tables at a glance
 
@@ -25,6 +26,7 @@ Migrations applied:
 | [`stock_allocation_items`](#stock_allocation_items) | The products and quantities of an allocation. | 4 |
 | [`stock_returns`](#stock_returns) | Daily return headers (US-22, US-23). | 8 |
 | [`stock_return_items`](#stock_return_items) | Per product: held, unsold, sold and the price that day (BR-10, BR-12). | 7 |
+| [`sales`](#sales) | Each sale an employee entered and how the customer paid. Does not move stock (US-26…28). | 12 |
 | [`stock_entries`](#stock_entries) | One row per opening stock, receipt or correction, so a repeated save counts once (BR-14). | 6 |
 | [`document_counters`](#document_counters) | Hands out readable numbers (EMP-0001, ALC-000001, RET-000001) safely. | 2 |
 
@@ -36,6 +38,7 @@ Migrations applied:
 | `EmployeeStatus` | `ACTIVE`, `INACTIVE` |
 | `LocationType` | `SHOP`, `EMPLOYEE`, `EXTERNAL` |
 | `MovementType` | `OPENING_STOCK`, `STOCK_RECEIVED`, `EMPLOYEE_ALLOCATION`, `EMPLOYEE_RETURN`, `EMPLOYEE_SALE`, `STOCK_ADJUSTMENT` |
+| `PaymentMethod` | `CASH`, `UPI`, `CARD`, `BANK_TRANSFER` |
 | `ProductStatus` | `ACTIVE`, `INACTIVE` |
 | `Role` | `ADMIN`, `EMPLOYEE` |
 
@@ -373,6 +376,48 @@ Per product: held, unsold, sold and the price that day (BR-10, BR-12).
 |---|---|
 | `stock_return_items_product_id_idx` | USING btree (product_id) |
 | `stock_return_items_return_id_product_id_key` | UNIQUE USING btree (return_id, product_id) |
+
+## sales
+
+Each sale an employee entered and how the customer paid. Does not move stock (US-26…28).
+
+| Column | Type | Required | Default |
+|---|---|:---:|---|
+| `id` | uuid | yes |  |
+| `employee_id` | uuid | yes |  |
+| `product_id` | uuid | yes |  |
+| `sale_date` | date | yes |  |
+| `quantity` | integer | yes |  |
+| `unit_price` | numeric(12,2) | yes |  |
+| `payment_method` | "PaymentMethod" | yes |  |
+| `idempotency_key` | text | yes |  |
+| `created_at` | timestamp(3) with time zone | yes | `CURRENT_TIMESTAMP` |
+| `cancelled_at` | timestamp(3) with time zone |  |  |
+| `cancel_reason` | text |  |  |
+| `return_id` | uuid |  |  |
+
+**Constraints** (rules the database itself enforces)
+
+| Name | Kind | Definition |
+|---|---|---|
+| `sales_cancel_check` | CHECK | `CHECK (((cancelled_at IS NULL) = (cancel_reason IS NULL)))` |
+| `sales_cancelled_or_returned_check` | CHECK | `CHECK (((cancelled_at IS NULL) OR (return_id IS NULL)))` |
+| `sales_quantity_check` | CHECK | `CHECK ((quantity > 0))` |
+| `sales_unit_price_check` | CHECK | `CHECK ((unit_price >= (0)::numeric))` |
+| `sales_employee_id_fkey` | FOREIGN KEY | `FOREIGN KEY (employee_id) REFERENCES employees(id) ON UPDATE CASCADE ON DELETE RESTRICT` |
+| `sales_product_id_fkey` | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON UPDATE CASCADE ON DELETE RESTRICT` |
+| `sales_return_id_fkey` | FOREIGN KEY | `FOREIGN KEY (return_id) REFERENCES stock_returns(id) ON UPDATE CASCADE ON DELETE RESTRICT` |
+| `sales_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
+
+**Indexes**
+
+| Name | Definition |
+|---|---|
+| `sales_employee_id_sale_date_idx` | USING btree (employee_id, sale_date) |
+| `sales_idempotency_key_key` | UNIQUE USING btree (idempotency_key) |
+| `sales_product_id_idx` | USING btree (product_id) |
+| `sales_return_id_idx` | USING btree (return_id) |
+| `sales_sale_date_idx` | USING btree (sale_date) |
 
 ## stock_entries
 

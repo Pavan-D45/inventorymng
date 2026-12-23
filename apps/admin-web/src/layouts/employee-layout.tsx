@@ -1,9 +1,10 @@
-/** The employee's phone view: four tabs at the bottom, nothing to edit. */
+/** The employee's phone view: tabs at the bottom. Sales are the only thing they can enter. */
 import { NavLink, Outlet } from 'react-router';
 import { useAuth, useUser } from '../auth/auth-context';
 
 const tabs = [
   ['/', 'My stock'],
+  ['/sales', 'Sales'],
   ['/allocations', 'Received'],
   ['/returns', 'Returns'],
   ['/profile', 'Me'],
@@ -29,7 +30,7 @@ export function EmployeeLayout() {
       </main>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 mx-auto grid max-w-xl grid-cols-4 border-t border-line bg-white"
+        className="fixed inset-x-0 bottom-0 mx-auto grid max-w-xl grid-cols-5 border-t border-line bg-white"
       >
         {tabs.map(([to, label]) => (
           <NavLink

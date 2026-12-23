@@ -13,6 +13,7 @@ const names = [
   'LocationType',
   'MovementType',
   'AllocationStatus',
+  'PaymentMethod',
 ] as const;
 
 describe('@em/shared enums match the Prisma schema', () => {

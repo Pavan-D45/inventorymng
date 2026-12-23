@@ -110,6 +110,11 @@ function HeldStock({ employee: e }: { employee: EmployeeProfileDto }) {
                 columns={[
                   { header: 'Product', cell: (i) => i.name },
                   { header: 'Units', right: true, cell: (i) => formatNumber(i.quantity) },
+                  {
+                    header: 'Entered as sold',
+                    right: true,
+                    cell: (i) => formatNumber(i.enteredSold),
+                  },
                   { header: 'Price', right: true, cell: (i) => formatMoney(i.price) },
                   { header: 'Value', right: true, cell: (i) => formatMoney(i.value) },
                 ]}
@@ -117,6 +122,9 @@ function HeldStock({ employee: e }: { employee: EmployeeProfileDto }) {
                   <tr className="text-right">
                     <td className="px-4 py-3 text-left">{plural(items.length, 'product')}</td>
                     <td className="px-4 py-3">{formatNumber(e.unitsHeld)}</td>
+                    <td className="px-4 py-3">
+                      {formatNumber(items.reduce((n, i) => n + i.enteredSold, 0))}
+                    </td>
                     <td />
                     <td className="px-4 py-3">{formatMoney(e.valueHeld)}</td>
                   </tr>

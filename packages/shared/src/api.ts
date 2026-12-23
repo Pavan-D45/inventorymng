@@ -1,3 +1,5 @@
+import type { PaymentMethod } from './enums.js';
+
 /**
  * The shape of every error the API returns, so the web and mobile apps can
  * handle errors in one place.
@@ -142,6 +144,8 @@ export interface HeldStockItemDto {
   price: string;
   quantity: number;
   value: string;
+  /** Units of these the employee already entered as sold (US-26). */
+  enteredSold: number;
 }
 
 export interface EmployeeLoginDto {
@@ -233,6 +237,9 @@ export interface ReturnSummaryDto {
   totalSoldUnits: number;
   /** Money as a string with two decimals, from the prices stored on the lines. */
   totalSoldValue: string;
+  /** What the employee entered: units, and the money received for them (BR-20). */
+  totalEnteredSold: number;
+  totalReceived: string;
   notes: string | null;
   createdAt: string;
 }
@@ -247,6 +254,9 @@ export interface ReturnDto extends ReturnSummaryDto {
     /** The price when the return was recorded; later price changes do not touch it. */
     unitPrice: string;
     soldValue: string;
+    /** Units the employee entered as sold. Different from `sold`: something was not entered. */
+    enteredSold: number;
+    received: string;
   }[];
   createdBy: { id: string; login: string };
 }
@@ -256,6 +266,55 @@ export interface ReturnDto extends ReturnSummaryDto {
 /** What an employee sees of their own documents: not which admin recorded them. */
 export type MyAllocationDto = Omit<AllocationDto, 'createdBy' | 'cancelledBy'>;
 export type MyReturnDto = Omit<ReturnDto, 'createdBy'>;
+
+// ---- Sales and payments (Stage 12c) ----
+
+export interface SaleDto {
+  id: string;
+  /** Indian calendar date, "YYYY-MM-DD". */
+  saleDate: string;
+  createdAt: string;
+  employee: { id: string; code: string; fullName: string };
+  product: { id: string; name: string };
+  quantity: number;
+  /** The list price at that moment (BR-18). */
+  unitPrice: string;
+  amount: string;
+  paymentMethod: PaymentMethod;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  /** The return that covers this sale; from then on it is final. */
+  return: { id: string; number: string } | null;
+}
+
+export type AmountByMethod = Record<PaymentMethod, string>;
+
+/** Money received; cancelled sales do not count. */
+export interface SalesSummaryDto {
+  total: string;
+  units: number;
+  byMethod: AmountByMethod;
+  /** Largest amount first. */
+  byEmployee: {
+    employee: { id: string; code: string; fullName: string };
+    total: string;
+    units: number;
+    byMethod: AmountByMethod;
+  }[];
+}
+
+/** A return where the sales entered do not match the units sold. */
+export interface SalesGapDto {
+  returnId: string;
+  number: string;
+  returnDate: string;
+  employee: { id: string; code: string; fullName: string };
+  /** Sold according to the count, but not entered. */
+  missingUnits: number;
+  missingValue: string;
+  /** Entered as sold, but brought back. */
+  extraUnits: number;
+}
 
 // ---- Dashboard (Stage 12b) ----
 
@@ -274,6 +333,10 @@ export interface DashboardDto {
   shopUnits: number;
   activeEmployees: number;
   employeeUnits: number;
+  /** Money received today (US-28). */
+  received: Pick<SalesSummaryDto, 'total' | 'units' | 'byMethod'>;
+  /** From the returns of the last 7 days, newest first. */
+  salesGaps: SalesGapDto[];
   notReturned: NotReturnedDto[];
   /** The first 10; `total` says how many there are. */
   lowStock: { total: number; items: ProductDto[] };

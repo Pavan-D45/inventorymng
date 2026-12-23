@@ -23,6 +23,8 @@ import {
 import { RecordReturnPage } from './features/returns/record-return-page';
 import { ReturnPage } from './features/returns/return-page';
 import { ReturnsPage } from './features/returns/returns-page';
+import { MySalesPage } from './features/sales/my-sales-page';
+import { SalesPage } from './features/sales/sales-page';
 import { CorrectPage } from './features/stock/correct-page';
 import { HistoryPage } from './features/stock/history-page';
 import { ReceivePage } from './features/stock/receive-page';
@@ -66,6 +68,7 @@ export function App() {
       <Routes>
         <Route element={<EmployeeLayout />}>
           <Route index element={<MyStockPage />} />
+          <Route path="sales" element={<MySalesPage />} />
           <Route path="allocations" element={<MyAllocationsPage />} />
           <Route path="allocations/:id" element={<MyAllocationPage />} />
           <Route path="returns" element={<MyReturnsPage />} />
@@ -86,6 +89,7 @@ export function App() {
         <Route path="returns" element={<ReturnsPage />} />
         <Route path="returns/new/:employeeId" element={<RecordReturnPage />} />
         <Route path="returns/:id" element={<ReturnPage />} />
+        <Route path="sales" element={<SalesPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="stock" element={<ReceivePage />} />

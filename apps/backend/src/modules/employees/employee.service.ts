@@ -23,6 +23,7 @@ import { isUniqueViolation } from '../../lib/db-errors.js';
 import { conflict, notFound, unprocessable } from '../../lib/errors.js';
 import { escapeLike } from '../../lib/validation.js';
 import { hashPassword } from '../auth/password.js';
+import { openSoldUnits } from '../sales/sale.service.js';
 import type {
   CreateEmployeeBody,
   CreateLoginBody,
@@ -151,11 +152,14 @@ export async function getEmployee(id: string): Promise<EmployeeProfileDto> {
 
 export async function getHeldStock(id: string): Promise<{ items: HeldStockItemDto[] }> {
   await mustFind(prisma, id);
-  const rows = await prisma.inventoryBalance.findMany({
-    where: { employeeId: id, location: 'EMPLOYEE', quantity: { gt: 0 } },
-    include: { product: { select: { name: true, price: true } } },
-    orderBy: { product: { name: 'asc' } },
-  });
+  const [rows, sold] = await Promise.all([
+    prisma.inventoryBalance.findMany({
+      where: { employeeId: id, location: 'EMPLOYEE', quantity: { gt: 0 } },
+      include: { product: { select: { name: true, price: true } } },
+      orderBy: { product: { name: 'asc' } },
+    }),
+    openSoldUnits(prisma, id),
+  ]);
   return {
     items: rows.map((b) => ({
       productId: b.productId,
@@ -163,6 +167,7 @@ export async function getHeldStock(id: string): Promise<{ items: HeldStockItemDt
       price: b.product.price.toFixed(2),
       quantity: b.quantity,
       value: b.product.price.mul(b.quantity).toFixed(2),
+      enteredSold: sold.get(b.productId) ?? 0,
     })),
   };
 }

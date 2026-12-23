@@ -80,6 +80,8 @@ describe('US-25 employee home', () => {
       '/me/allocations',
       `/me/allocations/${ids.raviAlloc}`,
       '/me/returns',
+      '/me/sales',
+      '/me/sales/summary',
       `/me/returns/${ids.raviReturn}`,
     ];
     for (const path of paths) {
@@ -102,7 +104,14 @@ describe('US-25 employee home', () => {
   it('shows the stock I hold now, and an empty list when I hold nothing', async () => {
     const mine = await get('/me/stock', ravi.header);
     expect(mine.body.items).toEqual([
-      { productId: phoneId, name: 'Phone X', price: '1000.00', quantity: 3, value: '3000.00' },
+      {
+        productId: phoneId,
+        name: 'Phone X',
+        price: '1000.00',
+        quantity: 3,
+        value: '3000.00',
+        enteredSold: 0,
+      },
     ]);
     expect((await get('/me/stock', sita.header)).body.items).toEqual([]);
   });

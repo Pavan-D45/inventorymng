@@ -4,8 +4,22 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { admin, openApp, page, pretendServer, ravi, refusal, type Call } from './helpers';
 
-const phone = { productId: 'p1', name: 'Phone X', price: '14999.00', quantity: 30, value: '0' };
-const cable = { productId: 'p2', name: 'Cable', price: '250.50', quantity: 5, value: '0' };
+const phone = {
+  productId: 'p1',
+  name: 'Phone X',
+  price: '14999.00',
+  quantity: 30,
+  value: '0',
+  enteredSold: 22,
+};
+const cable = {
+  productId: 'p2',
+  name: 'Cable',
+  price: '250.50',
+  quantity: 5,
+  value: '0',
+  enteredSold: 5,
+};
 const employee = { id: 'e1', code: 'EMP-0001', fullName: 'Ravi Kumar', unitsHeld: 35 };
 const savedReturn = {
   id: 'r1',
@@ -21,6 +35,8 @@ const savedReturn = {
   totalUnsoldUnits: 8,
   totalSoldUnits: 27,
   totalSoldValue: '331230.50',
+  totalEnteredSold: 27,
+  totalReceived: '331230.50',
 };
 const click = async (name: string) =>
   userEvent.click((await screen.findAllByRole('button', { name })).at(-1)!);
@@ -95,6 +111,34 @@ describe('record a return', () => {
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBeTruthy();
     expect(keys[1]).toBe(keys[0]);
+  });
+
+  it('warns when the sales entered do not match, still saves, and can check again', async () => {
+    const calls = returnServer(
+      () => ({ status: 201, json: savedReturn }),
+      [
+        [phone, cable],
+        [{ ...phone, enteredSold: 23 }, cable],
+      ],
+    );
+    openApp('/returns/new/e1');
+    await userEvent.type(await screen.findByLabelText('Unsold Cable'), '0');
+    expect(screen.queryByRole('alert')).toBeNull(); // matches, and Phone X is not counted yet
+    await userEvent.type(screen.getByLabelText('Unsold Phone X'), '7');
+    expect(screen.getByText('Phone X: 1 sold but not entered')).toBeTruthy();
+
+    // Ravi adds the forgotten sale on the phone.
+    await click('Check again');
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(screen.getByLabelText<HTMLInputElement>('Unsold Phone X').value).toBe('7');
+
+    await userEvent.clear(screen.getByLabelText('Unsold Phone X'));
+    await userEvent.type(screen.getByLabelText('Unsold Phone X'), '9');
+    expect(screen.getByText('Phone X: 2 entered as sold but brought back')).toBeTruthy();
+    await click('Review');
+    await click('Save return');
+    await screen.findByRole('heading', { name: 'RET-000001' });
+    expect(posts(calls)).toHaveLength(1);
   });
 
   it('the held numbers never change by themselves while counting', async () => {
@@ -264,6 +308,22 @@ describe('dashboard', () => {
           shopUnits: 1380,
           activeEmployees: 4,
           employeeUnits: 96,
+          received: {
+            total: '41998.00',
+            units: 3,
+            byMethod: { CASH: '20000.00', UPI: '21998.00', CARD: '0.00', BANK_TRANSFER: '0.00' },
+          },
+          salesGaps: [
+            {
+              returnId: 'r9',
+              number: 'RET-000009',
+              returnDate: '2026-12-22',
+              employee,
+              missingUnits: 1,
+              missingValue: '1299.00',
+              extraUnits: 0,
+            },
+          ],
           notReturned: [{ employee, unitsHeld: 35, since: '2026-12-21' }],
           lowStock: {
             total: 12,
@@ -276,9 +336,13 @@ describe('dashboard', () => {
     openApp('/');
     await screen.findByRole('heading', { name: 'Dashboard' });
     expect(screen.getByText('1,380')).toBeTruthy();
+    expect(screen.getByText('₹41,998.00')).toBeTruthy();
+    expect(screen.getByText('₹21,998.00')).toBeTruthy();
+    expect(screen.getByText('1 unit sold but not entered (₹1,299.00)')).toBeTruthy();
     expect(screen.getByText('35 units since 21-12-2026')).toBeTruthy();
     const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     expect(href('Record return of Ravi Kumar')).toBe('/returns/new/e1');
+    expect(href('RET-000009')).toBe('/returns/r9');
     expect(href('See all (12)')).toBe('/products?low=1');
   });
 
@@ -458,5 +522,141 @@ describe('who sees what', () => {
     openApp('/products');
     await screen.findByText('Your session has ended. Please log in again.');
     expect(localStorage.length).toBe(0);
+  });
+});
+
+describe('sales of an employee', () => {
+  const sale = {
+    id: 's1',
+    saleDate: '2026-12-23',
+    createdAt: '2026-12-23T06:00:00.000Z',
+    employee,
+    product: { id: 'p1', name: 'Phone X' },
+    quantity: 2,
+    unitPrice: '14999.00',
+    amount: '29998.00',
+    paymentMethod: 'UPI',
+    cancelledAt: null,
+    cancelReason: null,
+    return: null,
+  };
+  const money = {
+    total: '29998.00',
+    units: 2,
+    byMethod: { CASH: '0.00', UPI: '29998.00', CARD: '0.00', BANK_TRANSFER: '0.00' },
+    byEmployee: [],
+  };
+  function phoneServer(
+    save: (nth: number) => ReturnType<typeof refusal>,
+    price = () => '14999.00',
+  ) {
+    let saves = 0;
+    return pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: ravi };
+      if (c.method === 'POST') return save(saves++);
+      if (c.path === '/me/stock') {
+        return { json: { items: [{ ...phone, price: price(), enteredSold: 27 }, cable] } };
+      }
+      if (c.path.startsWith('/me/sales/summary')) return { json: money };
+      return {
+        json: page([sale, { ...sale, id: 's2', return: { id: 'r1', number: 'RET-000001' } }]),
+      };
+    });
+  }
+  const choosePhone = async () => {
+    await click('Record sale');
+    await screen.findByRole('option', { name: 'Phone X (3 left)' });
+    await userEvent.selectOptions(screen.getByLabelText('Product'), 'p1');
+  };
+  const quantity = async (n: string) => {
+    await userEvent.clear(screen.getByLabelText('Quantity'));
+    await userEvent.type(screen.getByLabelText('Quantity'), n);
+  };
+
+  it('offers only what is left, works out the amount, and insists on a payment method', async () => {
+    const calls = phoneServer(() => ({ status: 201, json: sale }));
+    openApp('/');
+    await choosePhone();
+    expect(screen.queryByRole('option', { name: /Cable/ })).toBeNull(); // all sold
+    await quantity('4');
+    expect(screen.getByText('You have only 3 left to sell')).toBeTruthy();
+    await quantity('2');
+    expect(screen.getByText('₹29,998.00')).toBeTruthy();
+    await click('Save sale');
+    expect(screen.getByText('Choose how the customer paid')).toBeTruthy();
+    expect(posts(calls)).toHaveLength(0);
+
+    await userEvent.click(screen.getByLabelText('UPI'));
+    await click('Save sale');
+    await screen.findByText('Saved: ₹29,998.00, UPI');
+    expect(posts(calls).map((c) => c.body)).toEqual([
+      { productId: 'p1', quantity: 2, paymentMethod: 'UPI', priceSeen: '14999.00' },
+    ]);
+  });
+
+  it('after a lost connection, saving again sends the same key', async () => {
+    const calls = phoneServer((nth) => (nth === 0 ? 'no answer' : { status: 200, json: sale }));
+    openApp('/');
+    await choosePhone();
+    await userEvent.click(screen.getByLabelText('Cash'));
+    await click('Save sale');
+    await screen.findByText(/never be saved twice/);
+    await click('Save sale');
+    await screen.findByText(/^Saved:/);
+    const keys = posts(calls).map((c) => c.key);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it('when the price changed, shows the new amount before saving again', async () => {
+    let price = '14999.00';
+    phoneServer(
+      () => {
+        price = '15500.00';
+        return refusal(409, 'PRICE_CHANGED');
+      },
+      () => price,
+    );
+    openApp('/');
+    await choosePhone();
+    await userEvent.click(screen.getByLabelText('Card'));
+    await click('Save sale');
+    expect(await screen.findByText('₹15,500.00')).toBeTruthy();
+  });
+
+  it('cancels an open sale with a reason; one covered by a return has no button', async () => {
+    const calls = phoneServer(() => ({ json: { ...sale, cancelReason: 'x' } }));
+    openApp('/sales');
+    await screen.findByText('RET-000001');
+    expect(screen.getAllByRole('button', { name: 'Cancel sale of Phone X' })).toHaveLength(1);
+    await click('Cancel sale of Phone X');
+    await click('Cancel sale');
+    expect(screen.getByText('Enter a reason')).toBeTruthy();
+    await userEvent.type(screen.getByLabelText('Reason'), 'Wrong product');
+    await click('Cancel sale');
+    await screen.findByText('Sale cancelled');
+    expect(posts(calls).map((c) => [c.path, c.body])).toEqual([
+      ['/me/sales/s1/cancel', { reason: 'Wrong product' }],
+    ]);
+  });
+
+  it('the owner sees today first, and can filter by payment method', async () => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path.startsWith('/sales/summary')) {
+        return { json: { ...money, byEmployee: [{ employee, ...money }] } };
+      }
+      if (c.path.startsWith('/employees')) return { json: page([employee]) };
+      return { json: page([sale]) };
+    });
+    openApp('/sales');
+    await screen.findByRole('table', { name: 'Amount received per employee' });
+    const today = new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+    expect(calls.map((c) => c.path)).toContain(`/sales/summary?from=${today}&to=${today}`);
+    await userEvent.selectOptions(screen.getByLabelText('Payment method'), 'UPI');
+    await waitFor(() =>
+      expect(calls.at(-1)?.path).toBe(`/sales?from=${today}&to=${today}&paymentMethod=UPI&page=1`),
+    );
   });
 });

@@ -9,6 +9,7 @@ const groups = [
       ['/', 'Dashboard'],
       ['/allocations', 'Allocations'],
       ['/returns', 'Daily returns'],
+      ['/sales', 'Sales'],
     ],
   },
   {

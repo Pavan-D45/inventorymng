@@ -23,6 +23,7 @@ import { conflict, notFound, unprocessable } from '../../lib/errors.js';
 import { todayInIndia } from '../../lib/time.js';
 import { lockBalances, moveStock } from '../inventory/inventory.service.js';
 import { lockProducts } from '../inventory/product-locks.js';
+import { openSoldUnits } from '../sales/sale.service.js';
 import type {
   CancelAllocationBody,
   CreateAllocationBody,
@@ -310,7 +311,7 @@ export async function cancelAllocation(
       );
     }
 
-    // 3. The employee still holds ALL of it.
+    // 3. The employee still holds ALL of it, not counting what they entered as sold (BR-17).
     const items = await tx.stockAllocationItem.findMany({
       where: { allocationId: id },
       include: { product: { select: { name: true } } },
@@ -321,13 +322,15 @@ export async function cancelAllocation(
       { location: 'EMPLOYEE', employeeId: head.employeeId },
       items.map((i) => i.productId),
     );
+    const sold = await openSoldUnits(tx, head.employeeId);
+    const left = (id: string) => (held.get(id) ?? 0) - (sold.get(id) ?? 0);
     const short = items
-      .filter((i) => (held.get(i.productId) ?? 0) < i.quantity)
+      .filter((i) => left(i.productId) < i.quantity)
       .map((i) => ({
         productId: i.productId,
         name: i.product.name,
         allocated: i.quantity,
-        held: held.get(i.productId) ?? 0,
+        held: left(i.productId),
       }));
     if (short.length > 0) {
       throw notCancellable('The employee no longer holds all of this stock', { short });

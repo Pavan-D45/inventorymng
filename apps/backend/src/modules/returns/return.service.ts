@@ -12,9 +12,10 @@
  *   5. does it match what the screen showed (heldSeen), for EVERY product?
  *      otherwise HELD_STOCK_CHANGED (optimistic concurrency, design 5.3)
  *   6. take the number, write the return and its lines (price NOW, BR-12)
- *   7. move the stock: unsold back to the shop, sold out of the system
+ *   7. claim the sales the employee entered; a difference does not block (BR-20)
+ *   8. move the stock: unsold back to the shop, sold out of the system
  */
-import type { Paginated, ReturnDto, ReturnSummaryDto } from '@em/shared';
+import type { Paginated, ReturnDto, ReturnSummaryDto, SalesGapDto } from '@em/shared';
 import { prisma } from '../../config/prisma.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { formatCode, nextNumber } from '../../lib/counters.js';
@@ -22,6 +23,7 @@ import { isUniqueViolation } from '../../lib/db-errors.js';
 import { conflict, notFound, unprocessable } from '../../lib/errors.js';
 import { todayInIndia } from '../../lib/time.js';
 import { moveStock } from '../inventory/inventory.service.js';
+import { claimOpenSales } from '../sales/sale.service.js';
 import type { CreateReturnBody, ListReturnsQuery } from './return.schema.js';
 
 type Money = Prisma.Decimal;
@@ -30,6 +32,7 @@ const include = {
   employee: { select: { id: true, code: true, fullName: true } },
   items: { include: { product: { select: { name: true } } } },
   createdBy: { select: { id: true, login: true } },
+  sales: { select: { productId: true, quantity: true, unitPrice: true } },
 } satisfies Prisma.StockReturnInclude;
 
 type Row = Prisma.StockReturnGetPayload<{ include: typeof include }>;
@@ -39,6 +42,10 @@ const money = (m: Money) => m.toFixed(2);
 const sum = (rows: Row['items'], pick: (i: Row['items'][number]) => number) =>
   rows.reduce((total, i) => total + pick(i), 0);
 const soldValueOf = (i: Row['items'][number]): Money => i.unitPrice.mul(i.soldQuantity);
+
+const receivedFor = (sales: Row['sales']): Money =>
+  sales.reduce<Money>((t, s) => t.add(s.unitPrice.mul(s.quantity)), new Prisma.Decimal(0));
+const unitsIn = (sales: Row['sales']) => sales.reduce((n, s) => n + s.quantity, 0);
 
 function toSummary(r: Row): ReturnSummaryDto {
   const value = r.items.reduce<Money>((t, i) => t.add(soldValueOf(i)), new Prisma.Decimal(0));
@@ -52,6 +59,8 @@ function toSummary(r: Row): ReturnSummaryDto {
     totalUnsoldUnits: sum(r.items, (i) => i.unsoldQuantity),
     totalSoldUnits: sum(r.items, (i) => i.soldQuantity),
     totalSoldValue: money(value),
+    totalEnteredSold: unitsIn(r.sales),
+    totalReceived: money(receivedFor(r.sales)),
     notes: r.notes,
     createdAt: r.createdAt.toISOString(),
   };
@@ -61,15 +70,20 @@ function toDto(r: Row): ReturnDto {
   return {
     ...toSummary(r),
     items: r.items
-      .map((i) => ({
-        productId: i.productId,
-        name: i.product.name,
-        held: i.heldQuantity,
-        unsold: i.unsoldQuantity,
-        sold: i.soldQuantity,
-        unitPrice: money(i.unitPrice),
-        soldValue: money(soldValueOf(i)),
-      }))
+      .map((i) => {
+        const entered = r.sales.filter((s) => s.productId === i.productId);
+        return {
+          productId: i.productId,
+          name: i.product.name,
+          held: i.heldQuantity,
+          unsold: i.unsoldQuantity,
+          sold: i.soldQuantity,
+          unitPrice: money(i.unitPrice),
+          soldValue: money(soldValueOf(i)),
+          enteredSold: unitsIn(entered),
+          received: money(receivedFor(entered)),
+        };
+      })
       .sort((a, b) => a.name.localeCompare(b.name)),
     createdBy: r.createdBy,
   };
@@ -220,7 +234,10 @@ export async function createReturn(
         select: { id: true },
       });
 
-      // 7. Move the stock, one or two movements per line, in product-id order.
+      // 7. The sales entered so far belong to this return and are final now (BR-19).
+      await claimOpenSales(tx, body.employeeId, created.id);
+
+      // 8. Move the stock, one or two movements per line, in product-id order.
       for (const h of held) {
         const unsold = unsoldOf.get(h.productId) ?? 0;
         const sold = h.held - unsold;
@@ -295,4 +312,38 @@ export async function getReturn(id: string, employeeId?: string): Promise<Return
   const r = await prisma.stockReturn.findFirst({ where: { id, employeeId }, include });
   if (!r) throw notFound('Return not found');
   return toDto(r);
+}
+
+/** Returns since that date where the sales entered do not match the count (BR-20), newest first. */
+export async function listSalesGaps(from: string): Promise<SalesGapDto[]> {
+  const rows = await prisma.stockReturn.findMany({
+    where: { returnDate: { gte: new Date(`${from}T00:00:00.000Z`) } },
+    include,
+    orderBy: { number: 'desc' },
+  });
+  return rows.flatMap((r) => {
+    let missingUnits = 0;
+    let extraUnits = 0;
+    let missingValue: Money = new Prisma.Decimal(0);
+    for (const i of r.items) {
+      const entered = unitsIn(r.sales.filter((s) => s.productId === i.productId));
+      const missing = i.soldQuantity - entered;
+      if (missing > 0) {
+        missingUnits += missing;
+        missingValue = missingValue.add(i.unitPrice.mul(missing));
+      } else {
+        extraUnits -= missing;
+      }
+    }
+    if (missingUnits === 0 && extraUnits === 0) return [];
+    return {
+      returnId: r.id,
+      number: r.number,
+      returnDate: iso(r.returnDate),
+      employee: r.employee,
+      missingUnits,
+      missingValue: money(missingValue),
+      extraUnits,
+    };
+  });
 }

@@ -17,6 +17,7 @@ import { inventoryRouter } from './modules/inventory/inventory.routes.js';
 import { meRouter } from './modules/me/me.routes.js';
 import { productRouter } from './modules/products/product.routes.js';
 import { returnRouter } from './modules/returns/return.routes.js';
+import { saleRouter } from './modules/sales/sale.routes.js';
 
 export const v1Router = Router();
 
@@ -27,5 +28,6 @@ v1Router.use('/employees', employeeRouter);
 v1Router.use('/inventory', inventoryRouter);
 v1Router.use('/allocations', allocationRouter);
 v1Router.use('/returns', returnRouter);
+v1Router.use('/sales', saleRouter);
 v1Router.use('/me', meRouter);
 v1Router.use('/dashboard', dashboardRouter);

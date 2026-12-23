@@ -104,6 +104,14 @@ function ReturnForm({
     const text = typed[item.productId] ?? '';
     return { item, text, ...countLine(item, text) };
   });
+  /** Where the count and the employee's own sales disagree. It warns, it never blocks (BR-20). */
+  const gaps = rows.flatMap((r) => {
+    if (r.sold === null || r.sold === r.item.enteredSold) return [];
+    const missing = r.sold - r.item.enteredSold;
+    return missing > 0
+      ? `${r.item.name}: ${formatNumber(missing)} sold but not entered`
+      : `${r.item.name}: ${formatNumber(-missing)} entered as sold but brought back`;
+  });
   const complete = rows.every((r) => r.problem === null);
   const totals = {
     held: rows.reduce((n, r) => n + r.item.quantity, 0),
@@ -129,6 +137,18 @@ function ReturnForm({
     });
   });
 
+  /** Reads the current numbers and empties the counts of products whose held number moved. */
+  const refresh = async () => {
+    const before = new Map(held.map((h) => [h.productId, h.quantity]));
+    const now = await reload();
+    const same = now.filter((h) => before.get(h.productId) === h.quantity);
+    setTyped((all) => Object.fromEntries(same.map((h) => [h.productId, all[h.productId] ?? ''])));
+    return same.length !== held.length || now.length !== held.length;
+  };
+  const checkAgain = async () => {
+    setChanged(await refresh());
+  };
+
   const review = () => {
     setChecked(true);
     if (complete) {
@@ -149,15 +169,7 @@ function ReturnForm({
         setConfirming(false);
         if (error.code !== 'HELD_STOCK_CHANGED') return;
         // Show the current numbers and ask for a new count where they differ.
-        const before = new Map(held.map((h) => [h.productId, h.quantity]));
-        const now = await reload();
-        setTyped((all) =>
-          Object.fromEntries(
-            now
-              .filter((h) => before.get(h.productId) === h.quantity)
-              .map((h) => [h.productId, all[h.productId] ?? '']),
-          ),
-        );
+        await refresh();
         setChanged(true);
       },
     });
@@ -206,6 +218,21 @@ function ReturnForm({
               right: true,
               cell: (r) => (r.sold === null ? '' : formatNumber(r.sold)),
             },
+            {
+              header: 'Sales entered',
+              right: true,
+              cell: (r) => (
+                <span
+                  className={
+                    r.sold !== null && r.sold !== r.item.enteredSold
+                      ? 'font-semibold text-warn'
+                      : ''
+                  }
+                >
+                  {formatNumber(r.item.enteredSold)}
+                </span>
+              ),
+            },
             { header: 'Price', right: true, cell: (r) => formatMoney(r.item.price) },
             {
               header: 'Value sold',
@@ -219,12 +246,32 @@ function ReturnForm({
               <td className="px-4 py-3">{formatNumber(totals.held)}</td>
               <td className="px-4 py-3">{formatNumber(totals.unsold)}</td>
               <td className="px-4 py-3">{formatNumber(totals.sold)}</td>
+              <td className="px-4 py-3">
+                {formatNumber(rows.reduce((n, r) => n + r.item.enteredSold, 0))}
+              </td>
               <td />
               <td className="px-4 py-3">{formatMoney(totals.value)}</td>
             </tr>
           }
         />
       </Panel>
+      {gaps.length > 0 && (
+        <Alert tone="warn">
+          <p>The sales {employee.fullName} entered do not match this count:</p>
+          <ul className="my-2 list-disc pl-5">
+            {gaps.map((g) => (
+              <li key={g}>{g}</li>
+            ))}
+          </ul>
+          <p>
+            {employee.fullName} can still correct the sales on the phone. You can also save as it
+            is; the difference stays visible.
+          </p>
+          <Button look="secondary" className="mt-3" onClick={() => void checkAgain()}>
+            Check again
+          </Button>
+        </Alert>
+      )}
       <Panel className="p-4">
         <TextField
           label="Notes (optional)"
@@ -252,6 +299,9 @@ function ReturnForm({
               <dt className="text-muted">Value sold</dt>
               <dd className="text-right text-lg font-semibold">{formatMoney(totals.value)}</dd>
             </dl>
+            {gaps.length > 0 && (
+              <Alert tone="warn">Not matching the sales entered. {gaps.join('. ')}.</Alert>
+            )}
             <p className="text-sm text-muted">
               Afterwards {employee.fullName} holds nothing. A saved return cannot be changed.
             </p>

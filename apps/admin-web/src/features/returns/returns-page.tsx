@@ -126,6 +126,11 @@ export function ReturnsTable({
                 right: true,
                 cell: (r: ReturnSummaryDto) => formatMoney(r.totalSoldValue),
               },
+              {
+                header: 'Received',
+                right: true,
+                cell: (r: ReturnSummaryDto) => formatMoney(r.totalReceived),
+              },
             ]
           : []),
       ]}
