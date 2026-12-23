@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Your request of 2026-12-23, now [Stage 1](stage-01-requirements.md) version 1.1: US-26 to US-28, BR-17 to BR-20 |
-| Version | 1.0 draft |
+| Version | 1.0 |
 | Date | 2026-12-23 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner, 2026-12-24** |
 
 > **What is this stage?** A change request. The first design said "employees can only view" and "no payment tracking". You asked for both to change: employees now enter each sale with its payment method, and you see the money received per day. This happens in every real project. The professional way is: change the **requirements** first, then the design, the tests, the code, and record it in the change log.
 
@@ -108,4 +108,4 @@ The amount is always list price. The phone sends the price it *showed*. If you c
 - [x] Tests before code, sabotage checks, a run by hand
 - [x] Format, lint, types, build and security audit clean
 - [x] Postman folder `Sales (Stage 12c)`
-- [ ] **You:** go through section 1
+- [x] **You:** approved on 2026-12-24

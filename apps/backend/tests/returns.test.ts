@@ -124,7 +124,7 @@ describe('access rules', () => {
 });
 
 describe('US-22 record a daily return', () => {
-  it('the worked example: holds 30, shop 70, 8 unsold -> shop 78, holds 0, sold 22, RET-000001', async () => {
+  it('the worked example: holds 30, shop 70, 8 unsold -> shop 78, holds 0 (BR-11), sold 22, RET-000001', async () => {
     const phone = await product('Phone X', '14999.00');
     const ravi = await employee();
     await stockShop(phone.id, 100);
@@ -158,7 +158,7 @@ describe('US-22 record a daily return', () => {
     });
     expect(await shopOf(phone.id)).toBe(78);
     expect(await heldBy(ravi.id, phone.id)).toBe(0);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('writes a movement per line: unsold goes back to the shop, sold leaves the system', async () => {
@@ -178,7 +178,7 @@ describe('US-22 record a daily return', () => {
       ['EMPLOYEE_SALE', 22],
     ]);
     expect(moves.every((m) => m.createdById === admin.user.id)).toBe(true);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('sold everything: no return movement, the shop is unchanged', async () => {
@@ -195,7 +195,7 @@ describe('US-22 record a daily return', () => {
     expect(await prisma.stockMovement.count({ where: { movementType: 'EMPLOYEE_RETURN' } })).toBe(
       0,
     );
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('sold nothing: no sale movement, everything is back in the shop, value 0.00', async () => {
@@ -211,7 +211,7 @@ describe('US-22 record a daily return', () => {
     expect(res.body.totalSoldValue).toBe('0.00');
     expect(await shopOf(phone.id)).toBe(50);
     expect(await prisma.stockMovement.count({ where: { movementType: 'EMPLOYEE_SALE' } })).toBe(0);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('handles several products and adds up the totals', async () => {
@@ -234,7 +234,24 @@ describe('US-22 record a daily return', () => {
       totalSoldValue: '36262.50',
     });
     expect(await shopOf(cable.id)).toBe(75);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
+  });
+
+  it('has no way to edit or delete a saved return (BR-13)', async () => {
+    const p = await product('Phone');
+    const ravi = await employee();
+    await stockShop(p.id, 100);
+    await give(ravi.id, [p.id, 5]);
+    const r = (await doReturn(ravi.id, lines([p.id, 5, 2]))).body;
+
+    for (const method of ['patch', 'put', 'delete'] as const) {
+      const res = await request(app)
+        [method](`/api/v1/returns/${r.id}`)
+        .set(admin.header)
+        .send({ items: [{ productId: p.id, heldSeen: 5, unsold: 5 }] });
+      expect(res.status).toBe(404);
+    }
+    expect((await get(`/returns/${r.id}`)).body).toEqual(r);
   });
 
   it('numbers returns in order', async () => {
@@ -362,7 +379,7 @@ describe('holdings changed since the screen loaded (BR-10, optimistic check)', (
     expect(res.status).toBe(409);
     expect(res.body.error.details[0].held).toBe(40);
     expect(await heldBy(ravi.id, phone.id)).toBe(40);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('refuses when the list leaves out a product the employee holds (return covers everything)', async () => {
@@ -413,7 +430,7 @@ describe('save once (BR-14)', () => {
     expect(second.body.id).toBe(first.body.id);
     expect(await shopOf(phone.id)).toBe(44);
     expect(await prisma.stockReturn.count()).toBe(1);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('refuses the same key used for a different request', async () => {
@@ -446,7 +463,7 @@ describe('save once (BR-14)', () => {
     expect(new Set(results.map((r) => r.body.id)).size).toBe(1);
     expect(await shopOf(phone.id)).toBe(44);
     expect(await prisma.stockReturn.count()).toBe(1);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('two different requests at the same moment: one saves, the other finds nothing to return', async () => {
@@ -465,7 +482,7 @@ describe('save once (BR-14)', () => {
     const loser = results.find((r) => r.status === 422);
     expect(loser?.body.error.code).toBe('NOTHING_TO_RETURN');
     expect(await shopOf(phone.id)).toBe(44);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 });
 
@@ -499,7 +516,7 @@ describe('concurrency', () => {
         expect(ret.status).toBe(409);
         expect(held).toBe(15);
       }
-      await auditLedger();
+      expect(await auditLedger()).toEqual([]);
       // empty the employee for the next round
       await doReturn(ravi.id, lines([phone.id, held, 0]));
     }
@@ -520,7 +537,7 @@ describe('concurrency', () => {
     expect(results.every((r) => r.status === 201)).toBe(true);
     expect(await shopOf(a.id)).toBe(500 - 80 + 32);
     expect(await shopOf(b.id)).toBe(500 - 48 + 16);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 });
 
@@ -547,7 +564,7 @@ describe('after a return', () => {
       .set('Idempotency-Key', randomUUID())
       .send({ employeeId: ravi.id, items: [{ productId: phone.id, quantity: 5 }] });
     expect(allowed.status).toBe(201);
-    await auditLedger();
+    expect(await auditLedger()).toEqual([]);
   });
 
   it('the allocation can no longer be cancelled', async () => {

@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-14, US-17, US-24, BR-14), Stage 2 section 9, the list left over from [Stage 12a](stage-12a-website.md) |
-| Version | 1.0 draft |
+| Version | 1.0 |
 | Date | 2026-12-23 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner, 2026-12-24** |
 
 > **What is this stage?** Stage 12a could run the day. This stage adds what the owner needs around it: one screen that shows today's picture, a way to fix the numbers after a count, and everything about one employee in one place. It also closes the last way to save the same stock twice.
 
@@ -110,4 +110,4 @@ That creates a trap. The screen says 73, and while you count, someone allocates 
 - [x] Tests, sabotage checks, a run by hand
 - [x] Format, lint, types, build and security audit clean
 - [x] Postman: `Dashboard` and `Employee's own view` folders; stock entries send a key
-- [ ] **You:** go through section 1
+- [x] **You:** approved on 2026-12-24

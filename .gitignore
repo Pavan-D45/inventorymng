@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+test-results/
 *.log
 
 # Secrets: only the .env.example files are committed

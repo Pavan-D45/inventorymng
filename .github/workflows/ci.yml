@@ -71,3 +71,56 @@ jobs:
 
       - name: Dependency security audit
         run: npm audit --audit-level=high
+
+  # A whole shop day, clicked through in real browsers (apps/e2e). WebKit is the
+  # engine of Safari, so this covers phones we do not have (NFR-25).
+  browser:
+    name: browser (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Show the result of every browser, also when one fails.
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, webkit]
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: electronics_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/electronics_ci
+      JWT_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
+      E2E_BROWSER: ${{ matrix.browser }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Chrome is already on GitHub's machines.
+      - name: Install the browser
+        if: matrix.browser != 'chrome'
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Generate the database client
+        run: npm run db:generate --workspace @em/backend
+
+      - name: Browser tests
+        run: npm run test:e2e

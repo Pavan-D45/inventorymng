@@ -1,0 +1,14 @@
+{
+  "name": "@em/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser tests: a whole shop day, clicked through like a person would",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

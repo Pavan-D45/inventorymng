@@ -12,6 +12,7 @@
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "prisma generate && vitest run",
     "test:watch": "vitest",
+    "test:speed": "tsx --env-file-if-exists=.env scripts/speed-check.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",

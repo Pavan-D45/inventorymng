@@ -11,13 +11,12 @@
  * The demo logins are random, made once, and kept in apps/backend/.env.demo,
  * which Git ignores.
  */
-import { execSync, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, writeFileSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
-import pg from 'pg';
+import { letOneDayPass, preparePracticeDatabase } from './lib/practice-database.js';
 
-const DB = 'electronics_demo';
 const API_PORT = '4100';
 const WEB_PORT = '5174';
 const LOGINS = '.env.demo';
@@ -38,23 +37,6 @@ function loadLogins() {
     );
   }
   loadEnvFile(LOGINS);
-}
-
-/** Creates the demo database; without --keep an older one is thrown away first. */
-async function prepareDatabase(keep: boolean): Promise<{ isNew: boolean }> {
-  const url = new URL(process.env.DATABASE_URL!);
-  url.pathname = '/postgres';
-  const client = new pg.Client({ connectionString: url.toString() });
-  await client.connect();
-  try {
-    // DB is a constant above, so this can only ever drop the demo database.
-    if (!keep) await client.query(`DROP DATABASE IF EXISTS ${DB} WITH (FORCE)`);
-    const found = await client.query('SELECT 1 FROM pg_database WHERE datname = $1', [DB]);
-    if (found.rowCount === 0) await client.query(`CREATE DATABASE ${DB}`);
-    return { isNew: found.rowCount === 0 };
-  } finally {
-    await client.end();
-  }
 }
 
 const products = [
@@ -170,34 +152,21 @@ async function seed() {
     admin.id,
   );
 
-  // Everything so far happened "just now"; move it one day back. The history is
-  // locked against changes by a trigger, which only this demo database lifts.
-  await prisma.$transaction([
-    prisma.$executeRaw`ALTER TABLE stock_movements DISABLE TRIGGER stock_movements_append_only`,
-    prisma.$executeRaw`UPDATE stock_movements SET created_at = created_at - interval '1 day'`,
-    prisma.$executeRaw`ALTER TABLE stock_movements ENABLE TRIGGER stock_movements_append_only`,
-    prisma.$executeRaw`UPDATE stock_allocations SET created_at = created_at - interval '1 day', allocation_date = allocation_date - 1`,
-    prisma.$executeRaw`UPDATE stock_returns SET created_at = created_at - interval '1 day', return_date = return_date - 1`,
-    prisma.$executeRaw`UPDATE sales SET created_at = created_at - interval '1 day', sale_date = sale_date - 1`,
-  ]);
+  // Everything so far happened "just now"; make it yesterday.
+  await letOneDayPass();
 }
 
 async function main() {
   loadLogins();
-  const { isNew } = await prepareDatabase(process.argv.includes('--keep'));
-
-  // Set before anything reads the settings; hence the imports inside functions.
-  const url = new URL(process.env.DATABASE_URL!);
-  url.pathname = `/${DB}`;
+  // Before anything reads the settings; hence the imports inside functions.
   Object.assign(process.env, {
-    DATABASE_URL: url.toString(),
     PORT: API_PORT,
     WEB_PORT,
     API_URL: `http://localhost:${API_PORT}`,
     LOG_LEVEL: 'warn',
   });
-
-  execSync('npx prisma migrate deploy', { stdio: ['ignore', 'ignore', 'inherit'] });
+  const keep = process.argv.includes('--keep');
+  const { isNew } = await preparePracticeDatabase('electronics_demo', keep);
   if (isNew) await seed();
 
   await import('../src/server.js');

@@ -11,6 +11,7 @@ Migrations applied:
 - `20261222000100_add_login_lockout`
 - `20261223000000_add_stock_entries`
 - `20261223010000_add_sales`
+- `20261224000000_movements_page_index`
 
 ## Tables at a glance
 
@@ -239,7 +240,7 @@ The permanent, append-only history of every stock change. BR-02, BR-03, US-18.
 |---|---|
 | `stock_movements_allocation_id_idx` | USING btree (allocation_id) |
 | `stock_movements_batch_id_idx` | USING btree (batch_id) |
-| `stock_movements_created_at_idx` | USING btree (created_at) |
+| `stock_movements_created_at_id_idx` | USING btree (created_at, id) |
 | `stock_movements_employee_id_created_at_idx` | USING btree (employee_id, created_at) |
 | `stock_movements_movement_type_created_at_idx` | USING btree (movement_type, created_at) |
 | `stock_movements_product_id_created_at_idx` | USING btree (product_id, created_at) |

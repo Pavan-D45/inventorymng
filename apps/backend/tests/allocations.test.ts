@@ -782,6 +782,23 @@ describe('US-21 list and open allocations', () => {
     });
   });
 
+  it('has no way to edit or delete a saved allocation (BR-13)', async () => {
+    const p = await product('Phone');
+    const ravi = await employee();
+    await stockShop(p.id, 100);
+    const a = (await allocate(ravi.id, items([p.id, 5]))).body;
+
+    for (const method of ['patch', 'put', 'delete'] as const) {
+      const res = await request(app)
+        [method](`/api/v1/allocations/${a.id}`)
+        .set(admin.header)
+        .send({ items: items([p.id, 50]) });
+      expect(res.status).toBe(404);
+    }
+    expect((await get(`/allocations/${a.id}`)).body).toEqual(a);
+    expect(await heldBy(ravi.id, p.id)).toBe(5);
+  });
+
   it('answers 404 for an unknown allocation and 400 for a malformed id', async () => {
     expect((await get('/allocations/019b0000-0000-7000-8000-000000000000')).status).toBe(404);
     expect((await get('/allocations/not-a-uuid')).status).toBe(400);

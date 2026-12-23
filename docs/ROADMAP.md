@@ -16,9 +16,9 @@ We follow the stages in [00-how-professionals-build-software.md](00-how-professi
 | 10. Build: allocation | Morning allocation | [stage-10-allocation.md](stage-10-allocation.md) | **Approved 2026-12-23** (v1.0) |
 | 11. Build: daily return | Unsold / sold | [stage-11-daily-return.md](stage-11-daily-return.md) | **Approved 2026-12-23** (v1.0) |
 | 12a. Build: minimal website | The daily cycle in the browser, employee view-only pages, demo | [stage-12a-website.md](stage-12a-website.md) | **Approved 2026-12-23** (v1.0) |
-| 12b. Build: full website | Dashboard, stock corrections, employee profile, more filters | [stage-12b-full-website.md](stage-12b-full-website.md) | **Awaiting your review** |
-| 12c. Build: sales and payments | Employees record sales with the payment method; amount received per day | [stage-12c-sales-payments.md](stage-12c-sales-payments.md) | **Awaiting your review** |
-| 13. Testing | End-to-end tests of the daily cycle, acceptance testing with you | | To do |
+| 12b. Build: full website | Dashboard, stock corrections, employee profile, more filters | [stage-12b-full-website.md](stage-12b-full-website.md) | **Approved** 2026-12-24 |
+| 12c. Build: sales and payments | Employees record sales with the payment method; amount received per day | [stage-12c-sales-payments.md](stage-12c-sales-payments.md) | **Approved** 2026-12-24 |
+| 13. Testing | End-to-end tests of the daily cycle, acceptance testing with you | [stage-13-testing.md](stage-13-testing.md), [acceptance-checklist.md](acceptance-checklist.md) | **Awaiting your review** |
 | 14. Review and CI | Pull requests, automatic checks on every change | | To do |
 | 15. Deployment | Staging and production, backups, HTTPS | | To do |
 | 16. Operations | Monitoring, logs, maintenance | | To do |

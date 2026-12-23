@@ -380,7 +380,8 @@ model StockMovement {
 
   @@index([productId, createdAt])
   @@index([employeeId, createdAt])
-  @@index([createdAt])
+  // Includes id, the tie-breaker, so any page of the history is found in the index alone.
+  @@index([createdAt, id])
   @@index([movementType, createdAt])
   @@index([allocationId])
   @@index([returnId])

@@ -335,6 +335,26 @@ describe('US-07 edit a product', () => {
     expect(res.body).toMatchObject({ name: 'Keep me', price: '800.00', lowStockLevel: 3 });
   });
 
+  it('a quantity sent with a product is ignored: stock is never typed directly (BR-04)', async () => {
+    const { id: categoryId } = await category();
+    const typed = { shopStock: 50, quantity: 50, employeeStock: 50 };
+
+    const created = await api.post('/products', {
+      name: 'Phone',
+      categoryId,
+      price: '1',
+      ...typed,
+    });
+    expect(created.status).toBe(201);
+    await shopStock(created.body.id, 7);
+    const res = await api.patch(`/products/${created.body.id}`, { price: '2', ...typed });
+
+    expect(res.body).toMatchObject({ price: '2.00', shopStock: 7, employeeStock: 0 });
+    expect(await prisma.inventoryBalance.findMany({ select: { quantity: true } })).toEqual([
+      { quantity: 7 },
+    ]);
+  });
+
   it('refuses a name another product already has', async () => {
     await product('Taken');
     const p = await product('Mine');
