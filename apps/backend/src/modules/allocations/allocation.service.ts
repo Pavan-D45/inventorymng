@@ -183,6 +183,8 @@ export async function createAllocation(
           notes: body.notes,
           idempotencyKey,
           createdById: userId,
+          // Stamped now, after the locks, so "made after this return" is exact (BR-09).
+          createdAt: new Date(),
           items: {
             create: sortedItems.map((i) => ({ productId: i.productId, quantity: i.quantity })),
           },

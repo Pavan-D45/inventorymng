@@ -217,3 +217,36 @@ export interface AllocationDto extends AllocationSummaryDto {
   cancelledAt: string | null;
   cancelReason: string | null;
 }
+
+// ---- Daily return (Stage 11) ----
+
+export interface ReturnSummaryDto {
+  id: string;
+  /** Readable number, e.g. "RET-000001". */
+  number: string;
+  /** Indian calendar date, "YYYY-MM-DD". */
+  returnDate: string;
+  employee: { id: string; code: string; fullName: string };
+  productCount: number;
+  totalHeldUnits: number;
+  totalUnsoldUnits: number;
+  totalSoldUnits: number;
+  /** Money as a string with two decimals, from the prices stored on the lines. */
+  totalSoldValue: string;
+  notes: string | null;
+  createdAt: string;
+}
+
+export interface ReturnDto extends ReturnSummaryDto {
+  items: {
+    productId: string;
+    name: string;
+    held: number;
+    unsold: number;
+    sold: number;
+    /** The price when the return was recorded; later price changes do not touch it. */
+    unitPrice: string;
+    soldValue: string;
+  }[];
+  createdBy: { id: string; login: string };
+}

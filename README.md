@@ -60,4 +60,5 @@ Start with the [roadmap](docs/ROADMAP.md): the project follows the professional 
 - [Stage 8: Employees](docs/stage-08-employees.md)
 - [Stage 9: Shop stock](docs/stage-09-shop-stock.md)
 - [Stage 10: Allocation](docs/stage-10-allocation.md)
+- [Stage 11: Daily return](docs/stage-11-daily-return.md)
 - Earlier work, to be folded into the stage documents: [analysis and design](docs/01-analysis-and-design.md), [backend setup](docs/02-phase-3-backend-setup.md)

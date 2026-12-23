@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 1 (US-19…21, BR-08, 09, 13, 14), Stage 2 sections 5.2, 5.4 and 8, ADR-05 and ADR-12 |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-22 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner (2026-12-23)** |
 
 > **What is this stage?** The morning hand-over, the most important daily operation of the shop: the admin gives several products to an employee in one step. It must be impossible to hand out stock you don't have, to do it twice by accident, or to give more stock to someone who hasn't accounted for yesterday's.
 >

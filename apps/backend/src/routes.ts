@@ -8,6 +8,7 @@
  * mounted in app.ts.
  */
 import { Router } from 'express';
+import { returnRouter } from './modules/returns/return.routes.js';
 import { allocationRouter } from './modules/allocations/allocation.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { categoryRouter } from './modules/categories/category.routes.js';
@@ -25,4 +26,4 @@ v1Router.use('/inventory', inventoryRouter);
 v1Router.use('/allocations', allocationRouter);
 
 // Added in later stages (see docs/ROADMAP.md):
-// v1Router.use('/returns', returnRouter);         Stage 11
+v1Router.use('/returns', returnRouter);
