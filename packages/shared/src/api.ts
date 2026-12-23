@@ -256,3 +256,26 @@ export interface ReturnDto extends ReturnSummaryDto {
 /** What an employee sees of their own documents: not which admin recorded them. */
 export type MyAllocationDto = Omit<AllocationDto, 'createdBy' | 'cancelledBy'>;
 export type MyReturnDto = Omit<ReturnDto, 'createdBy'>;
+
+// ---- Dashboard (Stage 12b) ----
+
+/** An employee who still holds stock allocated on an earlier day (BR-09). */
+export interface NotReturnedDto {
+  employee: { id: string; code: string; fullName: string };
+  unitsHeld: number;
+  /** Date of the first allocation not returned yet, "YYYY-MM-DD". */
+  since: string;
+}
+
+export interface DashboardDto {
+  /** Today in India, "YYYY-MM-DD". */
+  date: string;
+  activeProducts: number;
+  shopUnits: number;
+  activeEmployees: number;
+  employeeUnits: number;
+  notReturned: NotReturnedDto[];
+  /** The first 10; `total` says how many there are. */
+  lowStock: { total: number; items: ProductDto[] };
+  recentMovements: MovementDto[];
+}

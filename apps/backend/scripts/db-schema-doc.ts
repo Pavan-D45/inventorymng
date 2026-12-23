@@ -40,6 +40,11 @@ const tables: { name: string; purpose: string }[] = [
     purpose: 'Per product: held, unsold, sold and the price that day (BR-10, BR-12).',
   },
   {
+    name: 'stock_entries',
+    purpose:
+      'One row per opening stock, receipt or correction, so a repeated save counts once (BR-14).',
+  },
+  {
     name: 'document_counters',
     purpose: 'Hands out readable numbers (EMP-0001, ALC-000001, RET-000001) safely.',
   },
@@ -68,6 +73,16 @@ async function main() {
       LEFT JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
      WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname <> '_prisma_migrations'
      ORDER BY c.relname, a.attnum`);
+
+  // A new table must be described above, or it would silently be left out.
+  const known = new Set(tables.map((t) => t.name));
+  const missing = [...new Set(columns.rows.map((c) => c.tbl as string))].filter(
+    (t) => !known.has(t),
+  );
+  if (missing.length > 0) {
+    await client.end();
+    throw new Error(`Describe these tables in ${import.meta.url}: ${missing.join(', ')}`);
+  }
 
   const constraints = await client.query(`
     SELECT conrelid::regclass::text AS tbl, conname, contype, pg_get_constraintdef(oid) AS def

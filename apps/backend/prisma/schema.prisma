@@ -97,6 +97,7 @@ model User {
   allocationsCancelled StockAllocation[] @relation("AllocationCancelledBy")
   returnsCreated       StockReturn[]     @relation("ReturnCreatedBy")
   movementsCreated     StockMovement[]   @relation("MovementCreatedBy")
+  entriesCreated       StockEntry[]
 
   @@map("users")
 }
@@ -339,6 +340,24 @@ model StockMovement {
   @@index([returnId])
   @@index([batchId])
   @@map("stock_movements")
+}
+
+/// One manual entry (opening stock, stock received, adjustment). Its lines are
+/// the movements whose batch_id is this id. Kept so that a repeated save with
+/// the same key returns the first result instead of moving stock twice.
+model StockEntry {
+  id             String   @id @db.Uuid
+  idempotencyKey String   @unique @map("idempotency_key")
+  /// Fingerprint of the request: the same key with other content is refused.
+  requestHash    String   @map("request_hash")
+  /// What the first request was answered.
+  result         Json
+  createdById    String   @map("created_by_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  createdBy User @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@map("stock_entries")
 }
 
 // -----------------------------------------------------------------------------

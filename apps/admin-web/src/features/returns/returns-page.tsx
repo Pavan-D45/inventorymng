@@ -1,6 +1,7 @@
 import type { EmployeeDto, Paginated, ReturnSummaryDto } from '@em/shared';
 import { useState } from 'react';
 import { Link } from 'react-router';
+import { DocumentFilters, noDocumentFilter } from '../../components/document-filters';
 import { buttonClass, Empty, Loaded, PageHeader, Pager, Panel, Table } from '../../components/ui';
 import { formatDate, formatMoney, formatNumber, plural } from '../../lib/format';
 import { useGet, useList } from '../../lib/queries';
@@ -11,7 +12,9 @@ export function ReturnsPage() {
     status: 'ACTIVE',
     pageSize: 100,
   });
-  const query = useList<Paginated<ReturnSummaryDto>>('/returns', { page });
+  const [filters, setFilters] = useState(noDocumentFilter);
+  const filtered = Object.values(filters).some(Boolean);
+  const query = useList<Paginated<ReturnSummaryDto>>('/returns', { ...filters, page });
   return (
     <>
       <PageHeader title="Daily returns" />
@@ -50,10 +53,19 @@ export function ReturnsPage() {
       </Panel>
       <h2 className="mb-2 font-semibold">Saved returns</h2>
       <Panel>
+        <DocumentFilters
+          value={filters}
+          onChange={(part) => {
+            setFilters({ ...filters, ...part });
+            setPage(1);
+          }}
+        />
         <Loaded query={query}>
           {(data) =>
             data.items.length === 0 ? (
-              <Empty>No returns saved yet.</Empty>
+              <Empty>
+                {filtered ? 'No returns match these filters.' : 'No returns saved yet.'}
+              </Empty>
             ) : (
               <>
                 <ReturnsTable rows={data.items} showEmployee />

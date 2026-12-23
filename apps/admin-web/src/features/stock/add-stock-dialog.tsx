@@ -7,6 +7,7 @@ import { Button, Dialog, DialogButtons, ErrorAlert, TextField } from '../../comp
 import { api } from '../../lib/api';
 import { formatNumber, parseQuantity } from '../../lib/format';
 import { useSave } from '../../lib/queries';
+import { useSaveKey } from '../../lib/use-save-key';
 
 export function AddStockDialog({ onClose }: { onClose: () => void }) {
   const toast = useToast();
@@ -15,9 +16,15 @@ export function AddStockDialog({ onClose }: { onClose: () => void }) {
   const [checked, setChecked] = useState(false);
   const quantity = parseQuantity(text);
   const good = quantity !== null && quantity >= 1 && quantity <= 1_000_000;
-  const save = useSave((line: { productId: string; quantity: number }) =>
-    api<StockEntryResult>('/inventory/receipts', { method: 'POST', body: { lines: [line] } }),
-  );
+  const saveKey = useSaveKey();
+  const save = useSave((line: { productId: string; quantity: number }) => {
+    const body = { lines: [line] };
+    return api<StockEntryResult>('/inventory/receipts', {
+      method: 'POST',
+      body,
+      idempotencyKey: saveKey.keyFor(body),
+    });
+  });
 
   const submit = (e: FormEvent) => {
     e.preventDefault();

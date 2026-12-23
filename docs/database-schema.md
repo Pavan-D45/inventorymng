@@ -2,13 +2,14 @@
 
 > **Generated** from the live PostgreSQL database by `npm run db:doc --workspace @em/backend`. Do not edit by hand: change a migration, apply it, and regenerate.
 
-PostgreSQL 17.12 · 11 tables · 6 enums
+PostgreSQL 17.12 · 12 tables · 6 enums
 
 Migrations applied:
 
 - `20261214000000_init`
 - `20261222000000_fix_ledger_trigger_errcode`
 - `20261222000100_add_login_lockout`
+- `20261223000000_add_stock_entries`
 
 ## Tables at a glance
 
@@ -24,6 +25,7 @@ Migrations applied:
 | [`stock_allocation_items`](#stock_allocation_items) | The products and quantities of an allocation. | 4 |
 | [`stock_returns`](#stock_returns) | Daily return headers (US-22, US-23). | 8 |
 | [`stock_return_items`](#stock_return_items) | Per product: held, unsold, sold and the price that day (BR-10, BR-12). | 7 |
+| [`stock_entries`](#stock_entries) | One row per opening stock, receipt or correction, so a repeated save counts once (BR-14). | 6 |
 | [`document_counters`](#document_counters) | Hands out readable numbers (EMP-0001, ALC-000001, RET-000001) safely. | 2 |
 
 ## Enumerated types
@@ -371,6 +373,32 @@ Per product: held, unsold, sold and the price that day (BR-10, BR-12).
 |---|---|
 | `stock_return_items_product_id_idx` | USING btree (product_id) |
 | `stock_return_items_return_id_product_id_key` | UNIQUE USING btree (return_id, product_id) |
+
+## stock_entries
+
+One row per opening stock, receipt or correction, so a repeated save counts once (BR-14).
+
+| Column | Type | Required | Default |
+|---|---|:---:|---|
+| `id` | uuid | yes |  |
+| `idempotency_key` | text | yes |  |
+| `request_hash` | text | yes |  |
+| `result` | jsonb | yes |  |
+| `created_by_id` | uuid | yes |  |
+| `created_at` | timestamp(3) with time zone | yes | `CURRENT_TIMESTAMP` |
+
+**Constraints** (rules the database itself enforces)
+
+| Name | Kind | Definition |
+|---|---|---|
+| `stock_entries_created_by_id_fkey` | FOREIGN KEY | `FOREIGN KEY (created_by_id) REFERENCES users(id) ON UPDATE CASCADE ON DELETE RESTRICT` |
+| `stock_entries_pkey` | PRIMARY KEY | `PRIMARY KEY (id)` |
+
+**Indexes**
+
+| Name | Definition |
+|---|---|
+| `stock_entries_idempotency_key_key` | UNIQUE USING btree (idempotency_key) |
 
 ## document_counters
 

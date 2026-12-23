@@ -103,6 +103,7 @@ async function seed() {
       lines: products.map((p, i) => ({ productId: ids[i]!, quantity: p[4] })),
       note: 'First delivery',
     },
+    'demo-first-delivery',
     admin.id,
   );
 

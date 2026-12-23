@@ -6,6 +6,7 @@ const groups = [
   {
     title: 'Every day',
     links: [
+      ['/', 'Dashboard'],
       ['/allocations', 'Allocations'],
       ['/returns', 'Daily returns'],
     ],
@@ -16,6 +17,7 @@ const groups = [
       ['/products', 'Products'],
       ['/categories', 'Categories'],
       ['/stock', 'Receive stock'],
+      ['/correct', 'Correct stock'],
       ['/history', 'Stock history'],
     ],
   },
@@ -54,6 +56,7 @@ export function AdminLayout() {
                   <NavLink
                     key={to}
                     to={to}
+                    end={to === '/'}
                     onClick={close}
                     className={({ isActive }) =>
                       `block rounded-md px-2 py-2 text-sm font-medium focus-visible:outline-white ${isActive ? 'bg-white text-brand' : 'hover:bg-white/10'}`

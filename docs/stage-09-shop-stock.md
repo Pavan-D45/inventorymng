@@ -151,7 +151,7 @@ Every test that changes stock ends with the **ledger audit** from Stage 5: *bala
 
 ## 6. Known limitation (by design, noted)
 
-Opening stock, receipts and adjustments have **no Idempotency-Key** (only allocations and returns do, per the design). Pressing "Save" twice on a receipt would add the stock twice. This is visible in the history and fixable with an adjustment; the screens (Stage 12) will disable the button while saving. If you want stronger protection later, the same idempotency mechanism built in Stage 10 can be added here.
+*Update 2026-12-23: closed in [Stage 12b](stage-12b-full-website.md); all three now require the key.* Opening stock, receipts and adjustments have **no Idempotency-Key** (only allocations and returns do, per the design). Pressing "Save" twice on a receipt would add the stock twice. This is visible in the history and fixable with an adjustment; the screens (Stage 12) will disable the button while saving. If you want stronger protection later, the same idempotency mechanism built in Stage 10 can be added here.
 
 ---
 

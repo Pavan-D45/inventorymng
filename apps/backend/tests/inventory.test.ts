@@ -3,6 +3,7 @@
  *   US-15 opening stock   US-16 receive stock
  *   US-17 adjust stock    US-18 stock history
  */
+import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -20,20 +21,18 @@ beforeEach(async () => {
 });
 afterAll(() => prisma.$disconnect());
 
-const post = (path: string, body: object, h: Record<string, string> = admin.header) =>
-  request(app).post(`/api/v1${path}`).set(h).send(body);
+/** Every call is a new save unless a test passes its own key. */
+const post = (
+  path: string,
+  body: object,
+  h: Record<string, string> = admin.header,
+  key: string = randomUUID(),
+) => request(app).post(`/api/v1${path}`).set(h).set('Idempotency-Key', key).send(body);
 const get = (path: string, h: Record<string, string> = admin.header) =>
   request(app).get(`/api/v1${path}`).set(h);
 
 let categoryId: string;
 const product = async (name: string, status: 'ACTIVE' | 'INACTIVE' = 'ACTIVE') => {
-  categoryId ??= (
-    await prisma.category.upsert({
-      where: { name: 'Phones' },
-      update: {},
-      create: { name: 'Phones' },
-    })
-  ).id;
   return prisma.product.create({ data: { name, categoryId, price: '100', status } });
 };
 
@@ -48,8 +47,9 @@ const shopOf = async (productId: string) =>
   (await prisma.inventoryBalance.findFirst({ where: { productId, location: 'SHOP' } }))?.quantity ??
   0;
 
-beforeEach(() => {
-  categoryId = undefined as unknown as string;
+// Made once per test: products created side by side must not race to create it.
+beforeEach(async () => {
+  categoryId = (await prisma.category.create({ data: { name: 'Phones' } })).id;
 });
 
 describe('access rules', () => {
@@ -356,6 +356,148 @@ describe('US-17 adjust stock', () => {
     expect(results.map((r) => r.status).sort()).toEqual([201, 422]);
     expect(await shopOf(a.id)).toBe(40);
     expect(await auditLedger()).toEqual([]);
+  });
+});
+
+describe('US-17 correcting to what was counted', () => {
+  const line = (productId: string, direction: string, quantity: number, shopStockSeen: number) => ({
+    productId,
+    direction,
+    quantity,
+    shopStockSeen,
+  });
+
+  it('accepts a correction when the shop number is still the one the screen showed', async () => {
+    const a = await product('Phone A');
+    const never = await product('Never stocked');
+    await receive(lines([a.id, 10]));
+
+    const res = await adjust(
+      [line(a.id, 'DECREASE', 2, 10), line(never.id, 'INCREASE', 3, 0)],
+      'Monthly count',
+    );
+
+    expect(res.status).toBe(201);
+    expect([await shopOf(a.id), await shopOf(never.id)]).toEqual([8, 3]);
+  });
+
+  it('refuses, saving nothing, when the shop number changed since', async () => {
+    const a = await product('Phone A');
+    const b = await product('Phone B');
+    await receive(lines([a.id, 10], [b.id, 5]));
+
+    const res = await adjust(
+      [line(a.id, 'DECREASE', 2, 12), line(b.id, 'INCREASE', 1, 5)],
+      'Monthly count',
+    );
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('SHOP_STOCK_CHANGED');
+    expect(res.body.error.details).toEqual([{ productId: a.id, name: 'Phone A', shopStock: 10 }]);
+    expect([await shopOf(a.id), await shopOf(b.id)]).toEqual([10, 5]);
+  });
+
+  it('two people correcting the same count: only one correction is made', async () => {
+    const a = await product('Phone A');
+    await receive(lines([a.id, 100]));
+
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => adjust([line(a.id, 'DECREASE', 10, 100)], 'Count')),
+    );
+
+    expect(results.map((r) => r.status).sort()).toEqual([201, ...Array(7).fill(409)]);
+    expect(await shopOf(a.id)).toBe(90);
+    expect(await auditLedger()).toEqual([]);
+  });
+
+  it('the same race for products that never had stock (no balance row to lock)', async () => {
+    const products = await Promise.all(['A', 'B', 'C', 'D', 'E'].map((n) => product(`New ${n}`)));
+
+    const results = await Promise.all(
+      products.flatMap((p) =>
+        Array.from({ length: 4 }, () => adjust([line(p.id, 'INCREASE', 3, 0)], 'Found')),
+      ),
+    );
+
+    expect(results.filter((r) => r.status === 201)).toHaveLength(5);
+    expect(await Promise.all(products.map((p) => shopOf(p.id)))).toEqual([3, 3, 3, 3, 3]);
+  });
+});
+
+describe('BR-14 a stock entry is saved once', () => {
+  const KEY = 'stock-entry-key-1';
+  const send = (path: string, body: object, key = KEY) =>
+    post(`/inventory/${path}`, body, admin.header, key);
+
+  it.each([['receipts'], ['opening-stock'], ['adjustments']])(
+    '%s: needs an Idempotency-Key',
+    async (path) => {
+      const res = await request(app).post(`/api/v1/inventory/${path}`).set(admin.header).send({});
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('IDEMPOTENCY_KEY_REQUIRED');
+    },
+  );
+
+  it('a repeat returns the first result and adds nothing', async () => {
+    const a = await product('Phone A');
+    const body = { lines: lines([a.id, 5]), note: 'Bill 9' };
+    const first = await send('receipts', body);
+    await receive(lines([a.id, 100])); // something else happens in between
+
+    const again = await send('receipts', body);
+
+    expect(first.status).toBe(201);
+    expect(first.headers['idempotent-replayed']).toBeUndefined();
+    expect(again.status).toBe(200);
+    expect(again.headers['idempotent-replayed']).toBe('true');
+    expect(again.body).toEqual(first.body);
+    expect(await shopOf(a.id)).toBe(105);
+  });
+
+  // Without the key, the twins would fail with their own refusals instead of the first result.
+  it.each([
+    ['receipts', 'INCREASE', 15],
+    ['opening-stock', 'INCREASE', 5],
+    ['adjustments', 'DECREASE', 3],
+  ])('%s: many repeats at the same moment count once', async (path, direction, after) => {
+    const a = await product('Phone A');
+    if (path !== 'opening-stock') await receive(lines([a.id, path === 'receipts' ? 10 : 8]));
+    const body =
+      path === 'adjustments'
+        ? { lines: [{ productId: a.id, direction, quantity: 5 }], reason: 'Count' }
+        : { lines: lines([a.id, 5]) };
+
+    const all = await Promise.all(Array.from({ length: 8 }, () => send(path, body)));
+
+    expect(all.map((r) => r.status).sort()).toEqual([...Array(7).fill(200), 201]);
+    expect(new Set(all.map((r) => r.body.batchId)).size).toBe(1);
+    expect(all.every((r) => r.body.lines[0].shopStockAfter === after)).toBe(true);
+    expect(await shopOf(a.id)).toBe(after);
+    expect(await auditLedger()).toEqual([]);
+  });
+
+  it('refuses the same key for different content or another kind of entry', async () => {
+    const a = await product('Phone A');
+    await send('receipts', { lines: lines([a.id, 5]) });
+
+    const other = await send('receipts', { lines: lines([a.id, 6]) });
+    const kind = await send('opening-stock', { lines: lines([a.id, 5]) });
+
+    expect(other.status).toBe(409);
+    expect(other.body.error.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect(kind.status).toBe(409);
+    expect(await shopOf(a.id)).toBe(5);
+  });
+
+  it('a refused entry does not use up its key', async () => {
+    const a = await product('Phone A', 'INACTIVE');
+    const body = { lines: lines([a.id, 5]) };
+    expect((await send('receipts', body)).status).toBe(422);
+    await prisma.product.update({ where: { id: a.id }, data: { status: 'ACTIVE' } });
+
+    expect((await send('receipts', body)).status).toBe(201);
+    expect(await shopOf(a.id)).toBe(5);
   });
 });
 

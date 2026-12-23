@@ -33,7 +33,15 @@ export const receiptBody = z.object({ lines: lineList, note });
 
 export const adjustmentBody = z.object({
   lines: z
-    .array(z.object({ productId: z.uuid(), direction: z.enum(['INCREASE', 'DECREASE']), quantity }))
+    .array(
+      z.object({
+        productId: z.uuid(),
+        direction: z.enum(['INCREASE', 'DECREASE']),
+        quantity,
+        /** The shop number the screen showed. Sent when correcting to a physical count. */
+        shopStockSeen: z.number().int().min(0).optional(),
+      }),
+    )
     .min(1, 'Add at least one product')
     .max(200)
     .refine(noDuplicates, duplicateMessage),

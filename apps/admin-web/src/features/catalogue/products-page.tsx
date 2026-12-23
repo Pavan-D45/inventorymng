@@ -2,6 +2,7 @@ import type { CategoryDto, Paginated, ProductDto } from '@em/shared';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useDeferredValue, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router';
 import { z } from 'zod';
 import { useToast } from '../../components/toast';
 import {
@@ -27,7 +28,9 @@ import { AddStockDialog } from '../stock/add-stock-dialog';
 const noFilters = { q: '', categoryId: '', status: 'ACTIVE', lowStock: false };
 
 export function ProductsPage() {
-  const [filters, setFilters] = useState(noFilters);
+  // The dashboard's "See all" opens this page with ?low=1.
+  const [params] = useSearchParams();
+  const [filters, setFilters] = useState({ ...noFilters, lowStock: params.get('low') === '1' });
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<ProductDto | 'new' | null>(null);
   const [addingStock, setAddingStock] = useState(false);
@@ -207,6 +210,15 @@ function ProductDialog({
       ? api(`/products/${product.id}`, { method: 'PATCH', body: { ...body, status } })
       : api('/products', { method: 'POST', body });
   });
+  const [deleting, setDeleting] = useState(false);
+  const remove = useSave(() => api(`/products/${product?.id}`, { method: 'DELETE' }));
+  const confirmDelete = () =>
+    remove.mutate(undefined, {
+      onSuccess: () => {
+        toast('Product deleted');
+        onClose();
+      },
+    });
   const submit = form.handleSubmit((v) =>
     save.mutate(v, {
       onSuccess: () => {
@@ -215,8 +227,35 @@ function ProductDialog({
       },
     }),
   );
+  if (product && deleting) {
+    return (
+      <Dialog
+        key="delete"
+        title={`Delete ${product.name}?`}
+        onClose={onClose}
+        busy={remove.isPending}
+      >
+        <div className="space-y-4">
+          <ErrorAlert error={remove.error} />
+          <p className="text-sm">
+            For a product added by mistake. It cannot be undone, and it is refused if the product
+            ever had stock; make it inactive instead.
+          </p>
+        </div>
+        <DialogButtons>
+          <Button look="secondary" onClick={() => setDeleting(false)} disabled={remove.isPending}>
+            Go back
+          </Button>
+          <Button look="danger" onClick={confirmDelete} busy={remove.isPending}>
+            Delete product
+          </Button>
+        </DialogButtons>
+      </Dialog>
+    );
+  }
   return (
     <Dialog
+      key="edit"
       title={product ? 'Edit product' : 'Add product'}
       onClose={onClose}
       busy={save.isPending}
@@ -260,6 +299,16 @@ function ProductDialog({
           </SelectField>
         )}
         <DialogButtons>
+          {product && (
+            <Button
+              look="quiet"
+              className="mr-auto"
+              onClick={() => setDeleting(true)}
+              disabled={save.isPending}
+            >
+              Delete…
+            </Button>
+          )}
           <Button look="secondary" onClick={onClose} disabled={save.isPending}>
             Cancel
           </Button>

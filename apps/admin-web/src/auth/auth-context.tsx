@@ -23,6 +23,8 @@ interface Auth {
   login: (login: string, password: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   logout: () => void;
+  /** Ends every session of this account, on all devices. */
+  logoutEverywhere: () => Promise<void>;
   retry: () => void;
 }
 
@@ -97,6 +99,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         );
       },
       logout: () => end(),
+      logoutEverywhere: async () => {
+        await api('/auth/logout-all', { method: 'POST' });
+        end('You are logged out on every device.');
+      },
       retry: () => {
         setState({ status: 'loading' });
         void restore();

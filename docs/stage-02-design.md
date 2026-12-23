@@ -460,9 +460,9 @@ Employees may list products to see names and prices (Q4), without other employee
 
 | Method and path | Who | Purpose | Story |
 |---|---|---|---|
-| `POST /inventory/opening-stock` | A | Lines of {product, quantity} | US-15 |
-| `POST /inventory/receipts` | A | Lines + optional note | US-16 |
-| `POST /inventory/adjustments` | A | Lines with direction + required reason | US-17 |
+| `POST /inventory/opening-stock` | A | Lines of {product, quantity} (needs Idempotency-Key) | US-15 |
+| `POST /inventory/receipts` | A | Lines + optional note (needs Idempotency-Key) | US-16 |
+| `POST /inventory/adjustments` | A | Lines with direction + required reason (needs Idempotency-Key) | US-17 |
 | `GET /inventory/movements` | A | History; `productId`, `employeeId`, `type`, `from`, `to`, paging | US-18 |
 
 **Daily cycle**

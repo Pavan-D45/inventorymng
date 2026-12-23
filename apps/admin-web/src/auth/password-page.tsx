@@ -83,8 +83,40 @@ export const PasswordPage = () => (
   <>
     <PageHeader title="Change password" />
     <PasswordForm />
+    <LogoutEverywhere />
   </>
 );
+
+/** For a lost phone, or a shared computer someone forgot to log out of. */
+export function LogoutEverywhere() {
+  const { logoutEverywhere } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
+  return (
+    <section className="mt-8 max-w-md space-y-3">
+      <h2 className="font-semibold">Log out everywhere</h2>
+      <p className="text-sm text-muted">
+        Ends your session on every phone and computer, including this one. Your password stays the
+        same.
+      </p>
+      <ErrorAlert error={failure} />
+      <Button
+        look="secondary"
+        busy={busy}
+        onClick={() => {
+          setBusy(true);
+          setFailure(null);
+          logoutEverywhere().catch((error: unknown) => {
+            setFailure(error);
+            setBusy(false);
+          });
+        }}
+      >
+        Log out everywhere
+      </Button>
+    </section>
+  );
+}
 
 /** Shown instead of everything else until the temporary password is replaced. */
 export function ForcedPasswordPage() {

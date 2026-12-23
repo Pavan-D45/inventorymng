@@ -51,10 +51,10 @@ describe('talking to the server', () => {
     pretendServer(() => 'no answer');
     const read = await failure(api('/products'));
     const keyed = await failure(api('/returns', { method: 'POST', body: {}, idempotencyKey: 'k' }));
-    const plain = await failure(api('/inventory/receipts', { method: 'POST', body: {} }));
+    const plain = await failure(api('/products', { method: 'POST', body: {} }));
     expect(read?.code).toBe('NETWORK');
     expect(keyed?.message).toContain('never be saved twice');
-    // Receiving stock has no save-once key: never invite a blind second try.
+    // Saves without a save-once key: never invite a blind second try.
     expect(plain?.message).toContain('Check the list or the stock history');
   });
 

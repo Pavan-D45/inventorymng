@@ -183,14 +183,201 @@ describe('allocate stock', () => {
   });
 });
 
+describe('correct stock to a count', () => {
+  const products = [
+    { id: 'p1', name: 'Phone X', shopStock: 10 },
+    { id: 'p2', name: 'Cable', shopStock: 4 },
+  ];
+  const start = async (save: () => ReturnType<typeof refusal>) => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path.startsWith('/products')) return { json: page(products) };
+      if (c.method === 'POST') return save();
+      return { json: page([]) };
+    });
+    openApp('/correct');
+    for (const p of products) {
+      await userEvent.click(await screen.findByLabelText('Add a product you counted'));
+      await screen.findByRole('option', { name: new RegExp(p.name) });
+      await userEvent.keyboard('{Enter}');
+    }
+    return calls;
+  };
+  const type = (label: string, text: string) => userEvent.type(screen.getByLabelText(label), text);
+
+  it('turns counts into differences, sends only what differs, and needs a reason', async () => {
+    const calls = await start(() => ({ status: 201, json: { lines: [] } }));
+    await type('Counted Phone X', '7');
+    expect(screen.getByRole('row', { name: /Phone X/ }).textContent).toContain('-3');
+    await type('Counted Cable', '4');
+    await click('Review');
+    expect(screen.getByText('Enter a reason')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await type('Reason', 'Monthly count');
+    await click('Review');
+    await click('Correct stock');
+    await screen.findByText('Stock corrected: 1 product');
+    expect(posts(calls).map((c) => c.body)).toEqual([
+      {
+        reason: 'Monthly count',
+        lines: [{ productId: 'p1', direction: 'DECREASE', quantity: 3, shopStockSeen: 10 }],
+      },
+    ]);
+    expect(posts(calls)[0]?.key).toBeTruthy();
+  });
+
+  it('says so when every count matches', async () => {
+    const calls = await start(() => refusal(500, 'X'));
+    await type('Counted Phone X', '10');
+    await type('Counted Cable', '4');
+    await type('Reason', 'Monthly count');
+    await click('Review');
+    expect(screen.getByText(/nothing to correct/)).toBeTruthy();
+    expect(posts(calls)).toHaveLength(0);
+  });
+
+  it('when the shop number moved, shows the new one and asks to recount only that', async () => {
+    await start(() =>
+      refusal(409, 'SHOP_STOCK_CHANGED', [{ productId: 'p1', name: 'Phone X', shopStock: 6 }]),
+    );
+    await type('Counted Phone X', '7');
+    await type('Counted Cable', '5');
+    await type('Reason', 'Monthly count');
+    await click('Review');
+    await click('Correct stock');
+    await screen.findByText(/Stock moved while you were counting/);
+    const box = (name: string) => screen.getByLabelText<HTMLInputElement>(`Counted ${name}`);
+    expect(box('Phone X').value).toBe('');
+    expect(screen.getByRole('row', { name: /Phone X/ }).textContent).toContain('6');
+    expect(box('Cable').value).toBe('5');
+  });
+});
+
+describe('dashboard', () => {
+  it('is the first page, and puts late returns one click away', async () => {
+    pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      return {
+        json: {
+          date: '2026-12-23',
+          activeProducts: 142,
+          shopUnits: 1380,
+          activeEmployees: 4,
+          employeeUnits: 96,
+          notReturned: [{ employee, unitsHeld: 35, since: '2026-12-21' }],
+          lowStock: {
+            total: 12,
+            items: [{ id: 'p2', name: 'Cable', shopStock: 2, lowStockLevel: 10 }],
+          },
+          recentMovements: [],
+        },
+      };
+    });
+    openApp('/');
+    await screen.findByRole('heading', { name: 'Dashboard' });
+    expect(screen.getByText('1,380')).toBeTruthy();
+    expect(screen.getByText('35 units since 21-12-2026')).toBeTruthy();
+    const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
+    expect(href('Record return of Ravi Kumar')).toBe('/returns/new/e1');
+    expect(href('See all (12)')).toBe('/products?low=1');
+  });
+
+  it('its low-stock link opens the products list already filtered', async () => {
+    const calls = pretendServer((c) =>
+      c.path === '/auth/me' ? { json: admin } : { json: page([]) },
+    );
+    openApp('/products?low=1');
+    await screen.findByText('No products match these filters.');
+    expect(
+      calls.some((c) => c.path.startsWith('/products') && c.path.includes('lowStock=true')),
+    ).toBe(true);
+  });
+});
+
+describe('delete a product', () => {
+  it('asks first, then shows why the server refuses', async () => {
+    const product = { id: 'p1', name: 'Phone X', price: '1.00', status: 'ACTIVE', shopStock: 0 };
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.method === 'DELETE') return refusal(409, 'IN_USE');
+      if (c.path === '/categories') return { json: { items: [] } };
+      return { json: page([{ ...product, employeeStock: 0, category: { id: 'c', name: 'C' } }]) };
+    });
+    const deletes = () => calls.filter((c) => c.method === 'DELETE').map((c) => c.path);
+    openApp('/products');
+    await click('Edit Phone X');
+    await click('Delete…');
+    await screen.findByRole('heading', { name: 'Delete Phone X?' });
+    expect(deletes()).toEqual([]);
+    await click('Delete product');
+    expect(await screen.findByText('message for IN_USE')).toBeTruthy();
+    expect(deletes()).toEqual(['/products/p1']);
+  });
+});
+
+describe('lists', () => {
+  it('filters the stock history by product and by employee', async () => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path.startsWith('/employees')) return { json: page([employee]) };
+      if (c.path.startsWith('/products')) {
+        return { json: page([{ id: 'p1', name: 'Phone X', shopStock: 1 }]) };
+      }
+      return { json: page([]) };
+    });
+    openApp('/history');
+    await screen.findByRole('option', { name: /Ravi Kumar/ });
+    await userEvent.selectOptions(screen.getByLabelText('Employee'), 'e1');
+    await userEvent.click(screen.getByLabelText('Only one product'));
+    await screen.findByRole('option', { name: /Phone X/ });
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(calls.at(-1)?.path).toBe('/inventory/movements?employeeId=e1&productId=p1&page=1'),
+    );
+  });
+
+  it('filters allocations by employee and status, starting again at page 1', async () => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path.startsWith('/employees')) return { json: page([employee]) };
+      return { json: page([]) };
+    });
+    openApp('/allocations');
+    await screen.findByRole('option', { name: /Ravi Kumar/ });
+    await userEvent.selectOptions(screen.getByLabelText('Employee'), 'e1');
+    await userEvent.selectOptions(screen.getByLabelText('Status'), 'CANCELLED');
+    await screen.findByText('No allocations match these filters.');
+    await waitFor(() =>
+      expect(calls.at(-1)?.path).toBe('/allocations?employeeId=e1&status=CANCELLED&page=1'),
+    );
+  });
+});
+
+describe('log out everywhere', () => {
+  it('asks the server, then forgets the login here too', async () => {
+    const calls = pretendServer((c) => ({ json: c.path === '/auth/me' ? admin : null }));
+    openApp('/password');
+    await screen.findByRole('heading', { name: 'Log out everywhere' });
+    await click('Log out everywhere');
+    await screen.findByText('You are logged out on every device.');
+    expect(posts(calls).map((c) => c.path)).toEqual(['/auth/logout-all']);
+    expect(localStorage.length).toBe(0);
+  });
+});
+
 describe('add stock from the products page', () => {
   /** A server that remembers the shop's number, like the real one. */
-  const open = async () => {
+  const open = async (dropFirstAnswer = false) => {
     let shopStock = 10;
+    let drop = dropFirstAnswer;
     const calls = pretendServer((c) => {
       if (c.path === '/auth/me') return { json: admin };
       if (c.path === '/categories') return { json: { items: [] } };
       if (c.path === '/inventory/receipts') {
+        if (drop) {
+          drop = false;
+          return 'no answer';
+        }
         const [line] = c.body?.lines as { quantity: number }[];
         shopStock += line!.quantity;
         return { status: 201, json: { lines: [{ shopStockAfter: shopStock }] } };
@@ -220,6 +407,21 @@ describe('add stock from the products page', () => {
     expect(posts(calls).map((c) => c.body)).toEqual([
       { lines: [{ productId: 'p1', quantity: 5 }] },
     ]);
+  });
+
+  it('after a lost connection, saving again sends the same key', async () => {
+    const calls = await open(true);
+    await userEvent.type(screen.getByLabelText('Product name'), 'phone');
+    await screen.findByRole('option', { name: /Phone X/ });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('5{Enter}');
+    await screen.findByText(/never be saved twice/);
+    await click('Add stock');
+    await screen.findByText('5 added. Phone X: 15 in the shop');
+    const keys = posts(calls).map((c) => c.key);
+    expect(keys).toHaveLength(2);
+    expect(keys[0]).toBeTruthy();
+    expect(keys[1]).toBe(keys[0]);
   });
 
   it('saves nothing without a product or with a bad quantity', async () => {

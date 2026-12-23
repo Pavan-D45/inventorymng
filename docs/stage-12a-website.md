@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Stage 2 section 9 (screens), Stage 3 (ADR-11, section 6.3), your decision of 2026-12-23: a minimal website first |
-| Version | 1.0 draft |
+| Version | **1.0, approved** |
 | Date | 2026-12-23 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner (2026-12-23)** |
 
 > **What is this stage?** Until now the system could only be used through Postman. Now it has screens: the admin runs the whole day in a browser, and an employee sees their own stock on a phone. "Minimal" means the daily cycle is complete, and the dashboard and a few extras come later (section 7).
 
@@ -136,7 +136,7 @@ Employees may not use the admin endpoints, so they got their own, read-only:
 
 ## 6. Known limits
 
-- **Receiving stock has no save-once key** (allocating and returning do). If the connection drops at that moment, the website says to check the stock history before trying again. Worth closing before going live.
+- **Receiving stock has no save-once key** (allocating and returning do). If the connection drops at that moment, the website says to check the stock history before trying again. Closed in [Stage 12b](stage-12b-full-website.md).
 - **The name "Shop Stock" is a placeholder.** Tell me the shop's name.
 - The website runs only on this computer until Stage 15.
 
@@ -156,4 +156,4 @@ Employees may not use the admin endpoints, so they got their own, read-only:
 - [x] Tests, sabotage checks, a full run by hand
 - [x] One-command demo that cannot touch real data
 - [x] Format, lint, types, build and security audit clean
-- [ ] **You:** run `npm run demo` and go through the story
+- [x] **You:** run `npm run demo` and go through the story

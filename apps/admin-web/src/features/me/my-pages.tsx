@@ -10,7 +10,7 @@ import type {
 } from '@em/shared';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { PasswordForm } from '../../auth/password-page';
+import { LogoutEverywhere, PasswordForm } from '../../auth/password-page';
 import { Empty, Loaded, PageHeader, Pager, Panel, Table } from '../../components/ui';
 import { formatDate, formatNumber, plural } from '../../lib/format';
 import { useGet, useList } from '../../lib/queries';
@@ -190,6 +190,7 @@ export function MyProfilePage() {
       </Panel>
       <h2 className="mb-2 font-semibold">Change password</h2>
       <PasswordForm />
+      <LogoutEverywhere />
     </>
   );
 }

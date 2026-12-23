@@ -9,6 +9,8 @@ import { AllocationPage } from './features/allocations/allocation-page';
 import { AllocationsPage } from './features/allocations/allocations-page';
 import { CategoriesPage } from './features/catalogue/categories-page';
 import { ProductsPage } from './features/catalogue/products-page';
+import { DashboardPage } from './features/dashboard/dashboard-page';
+import { EmployeePage } from './features/employees/employee-page';
 import { EmployeesPage } from './features/employees/employees-page';
 import {
   MyAllocationPage,
@@ -21,6 +23,7 @@ import {
 import { RecordReturnPage } from './features/returns/record-return-page';
 import { ReturnPage } from './features/returns/return-page';
 import { ReturnsPage } from './features/returns/returns-page';
+import { CorrectPage } from './features/stock/correct-page';
 import { HistoryPage } from './features/stock/history-page';
 import { ReceivePage } from './features/stock/receive-page';
 import { AdminLayout } from './layouts/admin-layout';
@@ -76,7 +79,7 @@ export function App() {
   return (
     <Routes>
       <Route element={<AdminLayout />}>
-        <Route index element={<Navigate to="/allocations" replace />} />
+        <Route index element={<DashboardPage />} />
         <Route path="allocations" element={<AllocationsPage />} />
         <Route path="allocations/new" element={<AllocatePage />} />
         <Route path="allocations/:id" element={<AllocationPage />} />
@@ -86,8 +89,10 @@ export function App() {
         <Route path="products" element={<ProductsPage />} />
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="stock" element={<ReceivePage />} />
+        <Route path="correct" element={<CorrectPage />} />
         <Route path="history" element={<HistoryPage />} />
         <Route path="employees" element={<EmployeesPage />} />
+        <Route path="employees/:id" element={<EmployeePage />} />
         <Route path="password" element={<PasswordPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>

@@ -14,7 +14,7 @@
  *   8. moveStock(shop -> employee) for each line
  * Any failure rolls everything back: nothing is saved.
  */
-import type { AllocationDto, AllocationSummaryDto, Paginated } from '@em/shared';
+import type { AllocationDto, AllocationSummaryDto, NotReturnedDto, Paginated } from '@em/shared';
 import { prisma } from '../../config/prisma.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { formatCode, nextNumber } from '../../lib/counters.js';
@@ -224,28 +224,49 @@ export async function createAllocation(
 }
 
 /**
- * BR-09: refuse if the employee holds stock AND some un-returned allocation
- * (made after their last return, not cancelled) is dated before today.
- * Extra allocations on the same day are fine.
+ * Who still holds stock from an earlier day (BR-09): they hold something AND
+ * some un-returned allocation (made after their last return, not cancelled) is
+ * dated before today. Oldest first. With `employeeId`, only that person.
+ *
+ * The one place where this rule is written: allocating refuses with it, and
+ * the dashboard lists with it.
  */
+export async function findNotReturned(
+  db: Tx | typeof prisma,
+  employeeId?: string,
+): Promise<NotReturnedDto[]> {
+  const rows = await db.$queryRaw<
+    { id: string; code: string; full_name: string; units: number; since: string }[]
+  >`
+    SELECT e.id, e.code, e.full_name, held.units, first.since::text AS since
+      FROM employees e
+      JOIN (SELECT employee_id, SUM(quantity)::int AS units FROM inventory_balances
+             WHERE location = 'EMPLOYEE' GROUP BY employee_id) held ON held.employee_id = e.id
+      JOIN LATERAL (
+        SELECT MIN(a.allocation_date) AS since FROM stock_allocations a
+         WHERE a.employee_id = e.id
+           AND a.status = 'COMPLETED'
+           AND a.created_at > COALESCE(
+                 (SELECT MAX(r.created_at) FROM stock_returns r WHERE r.employee_id = e.id),
+                 '-infinity'::timestamptz)) first ON TRUE
+     WHERE held.units > 0
+       AND first.since < ${todayInIndia()}::date
+       AND (${employeeId ?? null}::uuid IS NULL OR e.id = ${employeeId ?? null}::uuid)
+     ORDER BY first.since, e.full_name`;
+  return rows.map((r) => ({
+    employee: { id: r.id, code: r.code, fullName: r.full_name },
+    unitsHeld: r.units,
+    since: r.since,
+  }));
+}
+
+/** Extra allocations on the same day are fine; stock from an earlier day is not. */
 async function assertNoPreviousDayStock(tx: Tx, employeeId: string, name: string) {
-  const today = todayInIndia();
-  const stale = await tx.$queryRaw<{ units: number }[]>`
-    SELECT COALESCE((SELECT SUM(quantity) FROM inventory_balances
-                      WHERE employee_id = ${employeeId}::uuid AND location = 'EMPLOYEE'), 0)::int AS units
-     WHERE EXISTS (
-       SELECT 1 FROM stock_allocations a
-        WHERE a.employee_id = ${employeeId}::uuid
-          AND a.status = 'COMPLETED'
-          AND a.allocation_date < ${today}::date
-          AND a.created_at > COALESCE(
-                (SELECT MAX(r.created_at) FROM stock_returns r WHERE r.employee_id = ${employeeId}::uuid),
-                '-infinity'::timestamptz))`;
-  const units = stale[0]?.units ?? 0;
-  if (units > 0) {
+  const [stale] = await findNotReturned(tx, employeeId);
+  if (stale) {
     throw unprocessable('PREVIOUS_DAY_STOCK_UNRETURNED', `Record ${name}'s return first`, {
       employeeId,
-      unitsHeld: units,
+      unitsHeld: stale.unitsHeld,
     });
   }
 }

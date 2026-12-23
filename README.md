@@ -65,4 +65,5 @@ Start with the [roadmap](docs/ROADMAP.md): the project follows the professional 
 - [Stage 10: Allocation](docs/stage-10-allocation.md)
 - [Stage 11: Daily return](docs/stage-11-daily-return.md)
 - [Stage 12a: The website](docs/stage-12a-website.md)
+- [Stage 12b: The full website](docs/stage-12b-full-website.md)
 - Earlier work, to be folded into the stage documents: [analysis and design](docs/01-analysis-and-design.md), [backend setup](docs/02-phase-3-backend-setup.md)

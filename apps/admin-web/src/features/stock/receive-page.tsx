@@ -22,6 +22,7 @@ import {
 import { api } from '../../lib/api';
 import { plural } from '../../lib/format';
 import { useSave } from '../../lib/queries';
+import { useSaveKey } from '../../lib/use-save-key';
 
 type Kind = 'receipts' | 'opening-stock';
 
@@ -32,12 +33,15 @@ export function ReceivePage() {
   const [note, setNote] = useState('');
   const [checked, setChecked] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const save = useSave(() =>
-    api<StockEntryResult>(`/inventory/${kind}`, {
+  const saveKey = useSaveKey();
+  const save = useSave(() => {
+    const body = { lines: toItems(lines), ...(kind === 'receipts' && { note }) };
+    return api<StockEntryResult>(`/inventory/${kind}`, {
       method: 'POST',
-      body: { lines: toItems(lines), ...(kind === 'receipts' && { note }) },
-    }),
-  );
+      body,
+      idempotencyKey: saveKey.keyFor({ kind, body }),
+    });
+  });
 
   const review = () => {
     setChecked(true);
@@ -49,6 +53,7 @@ export function ReceivePage() {
   const confirm = () =>
     save.mutate(undefined, {
       onSuccess: () => {
+        saveKey.reset();
         toast(`Stock saved: ${plural(lines.length, 'product')}`);
         setLines([]);
         setNote('');
