@@ -313,17 +313,6 @@ describe('dashboard', () => {
             units: 3,
             byMethod: { CASH: '20000.00', UPI: '21998.00', CARD: '0.00', BANK_TRANSFER: '0.00' },
           },
-          salesGaps: [
-            {
-              returnId: 'r9',
-              number: 'RET-000009',
-              returnDate: '2026-12-22',
-              employee,
-              missingUnits: 1,
-              missingValue: '1299.00',
-              extraUnits: 0,
-            },
-          ],
           notReturned: [{ employee, unitsHeld: 35, since: '2026-12-21' }],
           lowStock: {
             total: 12,
@@ -338,11 +327,9 @@ describe('dashboard', () => {
     expect(screen.getByText('1,380')).toBeTruthy();
     expect(screen.getByText('₹41,998.00')).toBeTruthy();
     expect(screen.getByText('₹21,998.00')).toBeTruthy();
-    expect(screen.getByText('1 unit sold but not entered (₹1,299.00)')).toBeTruthy();
     expect(screen.getByText('35 units since 21-12-2026')).toBeTruthy();
     const href = (name: string) => screen.getByRole('link', { name }).getAttribute('href');
     expect(href('Record return of Ravi Kumar')).toBe('/returns/new/e1');
-    expect(href('RET-000009')).toBe('/returns/r9');
     expect(href('See all (12)')).toBe('/products?low=1');
   });
 

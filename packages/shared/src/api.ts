@@ -303,19 +303,6 @@ export interface SalesSummaryDto {
   }[];
 }
 
-/** A return where the sales entered do not match the units sold. */
-export interface SalesGapDto {
-  returnId: string;
-  number: string;
-  returnDate: string;
-  employee: { id: string; code: string; fullName: string };
-  /** Sold according to the count, but not entered. */
-  missingUnits: number;
-  missingValue: string;
-  /** Entered as sold, but brought back. */
-  extraUnits: number;
-}
-
 // ---- Dashboard (Stage 12b) ----
 
 /** An employee who still holds stock allocated on an earlier day (BR-09). */
@@ -336,7 +323,6 @@ export interface DashboardDto {
   /** Money received today (US-28). */
   received: Pick<SalesSummaryDto, 'total' | 'units' | 'byMethod'>;
   /** From the returns of the last 7 days, newest first. */
-  salesGaps: SalesGapDto[];
   notReturned: NotReturnedDto[];
   /** The first 10; `total` says how many there are. */
   lowStock: { total: number; items: ProductDto[] };

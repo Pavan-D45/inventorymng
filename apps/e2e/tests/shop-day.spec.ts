@@ -284,7 +284,6 @@ test('BR-09: next morning, Anil gets nothing new before his return is recorded',
   await allocate(/Anil Das/, [['Phone X', '10']]);
   await expectMessage(owner, 'ALC-000003: 10 units given to Anil Das');
   await goTo(owner, 'Dashboard');
-  await expect(owner.getByText('2 units sold but not entered (₹29,998.00)')).toBeVisible();
   await expectFigure(owner, 'Units in the shop', '108');
 });
 

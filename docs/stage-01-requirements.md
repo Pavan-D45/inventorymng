@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Project | Electronics shop: inventory and employee stock system |
-| Version | **1.1, approved** (1.0 on 2026-12-21; sales and payment methods added 2026-12-23) |
+| Version | **1.2, approved** (1.0 on 2026-12-21; last change 2026-12-24, see the change log) |
 | Date | 2026-12-21 |
 | Status | **Approved by the product owner**, with the proposed answers to Q1–Q5 |
 
@@ -279,7 +279,6 @@ Employees never enter anything. Everything is recorded by the admin.
 *As an admin, I want to see the money received on a day.*
 - The dashboard shows today's total and the amount per payment method.
 - A Sales page shows any dates: totals per method, per employee, and every sale.
-- The dashboard lists returns of the last 7 days where the sales entered do not match the units sold.
 - An employee sees their own sales and totals, never another's.
 
 ### Epic F: Dashboards
@@ -427,6 +426,7 @@ Employees never enter anything. Everything is recorded by the admin.
 |---|---|---|
 | 2026-12-21 | 1.0 | Approved. Q1–Q5 accepted as proposed |
 | 2026-12-23 | 1.1 | Requested by the owner: employees record sales with a payment method, the owner sees the amount received per day. New: US-26 to US-28, BR-17 to BR-20. Changed: US-02, US-22, BR-14, BR-15, and Q3 (payments are now recorded) |
+| 2026-12-24 | 1.2 | Requested by the owner: US-28 no longer lists sales that do not match the count on the dashboard. The warning while recording a return stays (US-22, BR-20) |
 
 ## 11. What happens next
 

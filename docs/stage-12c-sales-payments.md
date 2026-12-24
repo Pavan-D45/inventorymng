@@ -26,7 +26,7 @@ npm run demo
 | 3 | Ravi | Open **Sales** | Today's total, and how much of it is cash |
 | 4 | Admin | **Dashboard** | "Amount received today", per payment method |
 | 5 | Admin | **Record return** for Ravi, unsold **5** | A warning: "1 sold but not entered" |
-| 6 | Admin | Save anyway | The difference stays on the return and the dashboard |
+| 6 | Admin | Save anyway | The difference stays on the return |
 | 7 | Admin | **Sales**, choose yesterday | Yesterday's money per method and employee |
 
 ---
@@ -37,7 +37,7 @@ npm run demo
 |---|---|---|
 | **Record sale**, on My stock and Sales | Employee | US-26 |
 | **Sales**: my day, totals, cancel a wrong sale | Employee | US-26, US-27 |
-| **Amount received today**, and sales that do not match | Admin, dashboard | US-28 |
+| **Amount received today** | Admin, dashboard | US-28 |
 | **Sales**: any dates, per method, per employee, every sale | Admin | US-28 |
 | "Sales entered" next to "Sold" on returns | Admin | US-22 |
 
@@ -96,7 +96,7 @@ The amount is always list price. The phone sends the price it *showed*. If you c
 - **"Amount received" is what employees entered.** The app cannot see your bank or count the cash.
 - **Money counts on the day of the sale,** also when the return is recorded the next morning.
 - One sale is one product and one payment method. Two products, or half cash and half UPI, are two entries.
-- Differences are listed on the dashboard for 7 days. On the return itself they stay forever.
+- A difference is shown on the return itself, and stays there. The dashboard list of differences was removed on 2026-12-24 at the owner's request.
 - Returns recorded before this stage have no sales, so they show as "not entered".
 - No discounts, as you decided. No receipts or GST invoices.
 

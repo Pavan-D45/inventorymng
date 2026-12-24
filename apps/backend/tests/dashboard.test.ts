@@ -86,7 +86,6 @@ describe('US-24 dashboard', () => {
         units: 0,
         byMethod: { CASH: '0.00', UPI: '0.00', CARD: '0.00', BANK_TRANSFER: '0.00' },
       },
-      salesGaps: [],
       notReturned: [],
       lowStock: { total: 0, items: [] },
       recentMovements: [],

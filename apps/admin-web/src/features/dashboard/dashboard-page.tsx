@@ -2,7 +2,7 @@
 import type { DashboardDto } from '@em/shared';
 import { Link } from 'react-router';
 import { buttonClass, Empty, Loaded, PageHeader, Panel, Table } from '../../components/ui';
-import { formatDate, formatMoney, formatNumber, plural } from '../../lib/format';
+import { formatDate, formatNumber, plural } from '../../lib/format';
 import { useGet } from '../../lib/queries';
 import { Received } from '../sales/sale-parts';
 import { MovementsTable } from '../stock/history-page';
@@ -31,7 +31,6 @@ export function DashboardPage() {
             <Figure name="Active employees" value={d.activeEmployees} to="/employees" />
             <Figure name="Units with staff" value={d.employeeUnits} to="/returns" />
           </dl>
-          {d.salesGaps.length > 0 && <SalesGaps rows={d.salesGaps} />}
           <div className="mb-8 grid items-start gap-8 lg:grid-cols-2">
             <NotReturned rows={d.notReturned} />
             <LowStock {...d.lowStock} />
@@ -107,35 +106,6 @@ const NotReturned = ({ rows }: { rows: DashboardDto['notReturned'] }) => (
           ))}
         </ul>
       )}
-    </Panel>
-  </div>
-);
-
-/** Only shown when something does not match (BR-20). */
-const SalesGaps = ({ rows }: { rows: DashboardDto['salesGaps'] }) => (
-  <div className="mb-8">
-    <SectionTitle title="Sales that do not match the count (last 7 days)" />
-    <Panel>
-      <ul>
-        {rows.map((g) => (
-          <li key={g.returnId} className="border-b border-line px-4 py-3 last:border-0">
-            <Link to={`/returns/${g.returnId}`} className="font-medium text-brand hover:underline">
-              {g.number}
-            </Link>{' '}
-            {g.employee.fullName}, {formatDate(g.returnDate)}
-            <span className="block text-sm text-warn">
-              {[
-                g.missingUnits > 0 &&
-                  `${plural(g.missingUnits, 'unit')} sold but not entered (${formatMoney(g.missingValue)})`,
-                g.extraUnits > 0 &&
-                  `${plural(g.extraUnits, 'unit')} entered as sold but brought back`,
-              ]
-                .filter(Boolean)
-                .join('; ')}
-            </span>
-          </li>
-        ))}
-      </ul>
     </Panel>
   </div>
 );

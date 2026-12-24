@@ -14,7 +14,7 @@ You are the customer. Work through this list and decide: **does this do what my 
 
 | | Do this | You should see |
 |---|---|---|
-| [ ] | Log in as the owner | The dashboard. Anil Das has not returned yesterday's 8 units. One of Ravi's sales does not match the count: 1 charger |
+| [ ] | Log in as the owner | The dashboard. Anil Das has not returned yesterday's 8 units. |
 | [ ] | Products → **Add product**: a name, category, price | It is in the list with 0 in the shop |
 | [ ] | **Add stock**: that product, quantity 20 | The list shows 20 |
 | [ ] | Try to add the same product name again in CAPITALS | Refused, with a clear message |

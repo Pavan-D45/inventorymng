@@ -15,7 +15,7 @@
  *   7. claim the sales the employee entered; a difference does not block (BR-20)
  *   8. move the stock: unsold back to the shop, sold out of the system
  */
-import type { Paginated, ReturnDto, ReturnSummaryDto, SalesGapDto } from '@em/shared';
+import type { Paginated, ReturnDto, ReturnSummaryDto } from '@em/shared';
 import { prisma } from '../../config/prisma.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { formatCode, nextNumber } from '../../lib/counters.js';
@@ -312,38 +312,4 @@ export async function getReturn(id: string, employeeId?: string): Promise<Return
   const r = await prisma.stockReturn.findFirst({ where: { id, employeeId }, include });
   if (!r) throw notFound('Return not found');
   return toDto(r);
-}
-
-/** Returns since that date where the sales entered do not match the count (BR-20), newest first. */
-export async function listSalesGaps(from: string): Promise<SalesGapDto[]> {
-  const rows = await prisma.stockReturn.findMany({
-    where: { returnDate: { gte: new Date(`${from}T00:00:00.000Z`) } },
-    include,
-    orderBy: { number: 'desc' },
-  });
-  return rows.flatMap((r) => {
-    let missingUnits = 0;
-    let extraUnits = 0;
-    let missingValue: Money = new Prisma.Decimal(0);
-    for (const i of r.items) {
-      const entered = unitsIn(r.sales.filter((s) => s.productId === i.productId));
-      const missing = i.soldQuantity - entered;
-      if (missing > 0) {
-        missingUnits += missing;
-        missingValue = missingValue.add(i.unitPrice.mul(missing));
-      } else {
-        extraUnits -= missing;
-      }
-    }
-    if (missingUnits === 0 && extraUnits === 0) return [];
-    return {
-      returnId: r.id,
-      number: r.number,
-      returnDate: iso(r.returnDate),
-      employee: r.employee,
-      missingUnits,
-      missingValue: money(missingValue),
-      extraUnits,
-    };
-  });
 }

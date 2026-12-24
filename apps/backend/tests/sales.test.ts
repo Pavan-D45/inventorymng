@@ -392,32 +392,6 @@ describe('US-28 amount received', () => {
     expect(await list('?page=2&pageSize=2')).toMatchObject({ page: 2, total: 5 });
     expect((await get('/sales?from=2026-02-02&to=2026-02-01')).status).toBe(400);
   });
-
-  it('the dashboard lists returns whose sales do not match, for 7 days', async () => {
-    await ok(comeBack(ravi, [[phoneId, 5, 1]])); // 4 gone, 3 entered
-    await ok(comeBack(sita, [[cableId, 10, 8]])); // 2 gone, 4 entered
-    const gaps = async () => (await get('/dashboard')).body.salesGaps;
-
-    expect(await gaps()).toMatchObject([
-      { number: 'RET-000002', missingUnits: 0, missingValue: '0.00', extraUnits: 2 },
-      {
-        number: 'RET-000001',
-        employee: { code: 'EMP-0001' },
-        missingUnits: 1,
-        missingValue: '1000.00',
-        extraUnits: 0,
-      },
-    ]);
-    await daysAgo(6);
-    expect(await gaps()).toHaveLength(2);
-    await daysAgo(1);
-    expect(await gaps()).toEqual([]);
-  });
-
-  it('does not list a return that matches', async () => {
-    await ok(comeBack(ravi, [[phoneId, 5, 2]]));
-    expect((await get('/dashboard')).body.salesGaps).toEqual([]);
-  });
 });
 
 describe('BR-15 who may see and do what', () => {
