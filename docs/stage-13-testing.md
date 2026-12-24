@@ -3,9 +3,9 @@
 | | |
 |---|---|
 | Inputs | Every story and rule of [Stage 1](stage-01-requirements.md), the test plan in Stage 3 |
-| Version | 1.0 draft |
+| Version | 1.0 |
 | Date | 2026-12-24 |
-| Status | **Awaiting review by the product owner (you)** |
+| Status | **Approved by the product owner** on 2026-12-24 |
 
 > **What is this stage?** Until now every part was tested on its own while it was built. This stage asks three other questions: do all parts work **together**, is it still **fast** after years of use, and is it what the **customer** needs? A computer can answer the first two. Only you can answer the third.
 
@@ -115,7 +115,7 @@ This is the API alone; the internet connection comes on top. The script is not p
 - [x] Every story and rule is named by a test, checked automatically
 - [x] Speed promise measured at full size
 - [x] Sabotage: the new tests notice broken code
-- [ ] **You:** go through the [acceptance checklist](acceptance-checklist.md)
+- [x] Accepted by the product owner on 2026-12-24, after two changes: no list of sales that do not match on the dashboard, no "Opening stock" choice
 
 ---
 
