@@ -676,3 +676,24 @@ describe('receive stock', () => {
     expect(posts(calls)[0]?.key).toBeTruthy();
   });
 });
+
+describe('login page', () => {
+  it('can show the password, and sends what was typed', async () => {
+    const calls = pretendServer((c) =>
+      c.path === '/auth/login' ? refusal(401, 'INVALID_CREDENTIALS') : refusal(401, 'UNAUTHORIZED'),
+    );
+    openApp('/');
+    await userEvent.type(await screen.findByLabelText('Login'), 'ravi');
+    const box = screen.getByLabelText<HTMLInputElement>('Password');
+    await userEvent.type(box, 'not-a-real-one');
+    expect(box.type).toBe('password');
+    await click('Show password');
+    expect(box.type).toBe('text');
+    await click('Hide password');
+    expect(box.type).toBe('password');
+    await click('Log in');
+    await screen.findByRole('alert');
+    expect(posts(calls)[0]?.body).toEqual({ login: 'ravi', password: 'not-a-real-one' });
+    expect(box.value).toBe('');
+  });
+});

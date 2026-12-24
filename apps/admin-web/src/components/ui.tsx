@@ -3,6 +3,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
   type ReactNode,
@@ -73,6 +74,43 @@ export function TextField({
         {...rest}
       />
       <FieldNote id={`${id}-note`} error={error} hint={hint} />
+    </div>
+  );
+}
+
+/** A password box that can show what was typed, which helps most on a phone. */
+export function PasswordField({
+  label,
+  error,
+  ...rest
+}: Omit<FieldProps, 'hint'> & InputHTMLAttributes<HTMLInputElement>) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1 block text-sm font-medium">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-note` : undefined}
+          autoCapitalize="none"
+          spellCheck={false}
+          {...rest}
+          className={`${inputClass} pr-16`}
+          type={shown ? 'text' : 'password'}
+        />
+        <button
+          type="button"
+          onClick={() => setShown(!shown)}
+          className="absolute inset-y-0 right-0 rounded-md px-3 text-sm font-medium text-brand hover:underline"
+        >
+          {shown ? 'Hide' : 'Show'} <span className="sr-only">password</span>
+        </button>
+      </div>
+      <FieldNote id={`${id}-note`} error={error} />
     </div>
   );
 }
