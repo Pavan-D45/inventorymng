@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Project | Electronics shop: inventory and employee stock system |
-| Version | **1.2, approved** (1.0 on 2026-12-21; last change 2026-12-24, see the change log) |
+| Version | **1.3, approved** (1.0 on 2026-12-21; last change 2026-12-24, see the change log) |
 | Date | 2026-12-21 |
 | Status | **Approved by the product owner**, with the proposed answers to Q1–Q5 |
 
@@ -203,6 +203,7 @@ Employees never enter anything. Everything is recorded by the admin.
 *As an admin, I want to enter the stock I already have when we start, so that the system matches the shop.*
 - Several products in one entry, each with a quantity of at least 1.
 - Allowed only for a product that has no stock history yet.
+- *Changed 2026-12-24 (v1.3):* the website has no separate choice for this. The first count is entered with Add stock or Receive stock, like a delivery. The API still offers it.
 
 **US-16 Receive stock** · Must
 *As an admin, I want to record new stock arriving, so that shop stock goes up.*
@@ -427,6 +428,7 @@ Employees never enter anything. Everything is recorded by the admin.
 | 2026-12-21 | 1.0 | Approved. Q1–Q5 accepted as proposed |
 | 2026-12-23 | 1.1 | Requested by the owner: employees record sales with a payment method, the owner sees the amount received per day. New: US-26 to US-28, BR-17 to BR-20. Changed: US-02, US-22, BR-14, BR-15, and Q3 (payments are now recorded) |
 | 2026-12-24 | 1.2 | Requested by the owner: US-28 no longer lists sales that do not match the count on the dashboard. The warning while recording a return stays (US-22, BR-20) |
+| 2026-12-24 | 1.3 | Requested by the owner: "Opening stock" is no longer a choice on the Receive stock page (US-15) |
 
 ## 11. What happens next
 

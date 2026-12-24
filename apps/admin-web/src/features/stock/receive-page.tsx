@@ -1,4 +1,4 @@
-/** Put stock on the shop's shelf: a delivery, or the count on the very first day. */
+/** Put stock on the shop's shelf: a delivery, or what was already there on the first day. */
 import type { StockEntryResult } from '@em/shared';
 import { useState } from 'react';
 import {
@@ -16,7 +16,6 @@ import {
   ErrorAlert,
   PageHeader,
   Panel,
-  SelectField,
   TextField,
 } from '../../components/ui';
 import { api } from '../../lib/api';
@@ -24,22 +23,19 @@ import { plural } from '../../lib/format';
 import { useSave } from '../../lib/queries';
 import { useSaveKey } from '../../lib/use-save-key';
 
-type Kind = 'receipts' | 'opening-stock';
-
 export function ReceivePage() {
   const toast = useToast();
-  const [kind, setKind] = useState<Kind>('receipts');
   const [lines, setLines] = useState<Line[]>([]);
   const [note, setNote] = useState('');
   const [checked, setChecked] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const saveKey = useSaveKey();
   const save = useSave(() => {
-    const body = { lines: toItems(lines), ...(kind === 'receipts' && { note }) };
-    return api<StockEntryResult>(`/inventory/${kind}`, {
+    const body = { lines: toItems(lines), note };
+    return api<StockEntryResult>('/inventory/receipts', {
       method: 'POST',
       body,
-      idempotencyKey: saveKey.keyFor({ kind, body }),
+      idempotencyKey: saveKey.keyFor(body),
     });
   });
 
@@ -67,27 +63,12 @@ export function ReceivePage() {
       <PageHeader title="Receive stock" />
       <div className="space-y-4">
         <Panel className="grid gap-4 p-4 sm:grid-cols-2">
-          <SelectField
-            label="What is this?"
-            value={kind}
-            onChange={(e) => setKind(e.target.value as Kind)}
-            hint={
-              kind === 'receipts'
-                ? 'Adds to what the shop already has.'
-                : 'Only once per product, before anything else happens to it.'
-            }
-          >
-            <option value="receipts">New delivery</option>
-            <option value="opening-stock">Opening stock (first count)</option>
-          </SelectField>
-          {kind === 'receipts' && (
-            <TextField
-              label="Note (optional)"
-              maxLength={300}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          )}
+          <TextField
+            label="Note (optional)"
+            maxLength={300}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
         </Panel>
         <LineEditor lines={lines} onChange={setLines} limitToShop={false} showProblems={checked} />
         <div className="flex justify-end">
@@ -97,11 +78,7 @@ export function ReceivePage() {
         </div>
       </div>
       {confirming && (
-        <Dialog
-          title={kind === 'receipts' ? 'Add this delivery?' : 'Save this opening stock?'}
-          onClose={() => setConfirming(false)}
-          busy={save.isPending}
-        >
+        <Dialog title="Add this stock?" onClose={() => setConfirming(false)} busy={save.isPending}>
           <div className="space-y-4">
             <ErrorAlert error={save.error} />
             <LineSummary lines={lines} />

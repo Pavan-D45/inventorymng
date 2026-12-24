@@ -647,3 +647,32 @@ describe('sales of an employee', () => {
     );
   });
 });
+
+describe('receive stock', () => {
+  it('US-16: saves a delivery with its note, with no kind of stock to choose first', async () => {
+    const calls = pretendServer((c) => {
+      if (c.path === '/auth/me') return { json: admin };
+      if (c.path.startsWith('/products')) {
+        return { json: page([{ id: 'p1', name: 'Phone X', shopStock: 10 }]) };
+      }
+      return c.method === 'POST' ? { status: 201, json: { lines: [] } } : { json: page([]) };
+    });
+    openApp('/stock');
+    await userEvent.type(await screen.findByLabelText('Note (optional)'), 'Bill 42');
+    expect(screen.queryByText(/opening stock/i)).toBeNull();
+    await userEvent.click(screen.getByLabelText('Add a product'));
+    await screen.findByRole('option', { name: /Phone X/ });
+    await userEvent.keyboard('{Enter}');
+    await userEvent.type(screen.getByLabelText('Quantity of Phone X'), '25');
+    await click('Review');
+    await click('Add to shop stock');
+    await screen.findByText('Stock saved: 1 product');
+    expect(posts(calls)).toMatchObject([
+      {
+        path: '/inventory/receipts',
+        body: { note: 'Bill 42', lines: [{ productId: 'p1', quantity: 25 }] },
+      },
+    ]);
+    expect(posts(calls)[0]?.key).toBeTruthy();
+  });
+});
