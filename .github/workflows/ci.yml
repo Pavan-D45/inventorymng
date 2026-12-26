@@ -77,7 +77,7 @@ jobs:
   browser:
     name: browser (${{ matrix.browser }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       # Show the result of every browser, also when one fails.
       fail-fast: false
@@ -114,10 +114,28 @@ jobs:
 
       - run: npm ci
 
-      # Chrome is already on GitHub's machines.
-      - name: Install the browser
+      # Chrome is already on GitHub's machines. The others are kept between runs
+      # (installing one once took 11 minutes); a new Playwright version downloads again.
+      - name: Which Playwright version
         if: matrix.browser != 'chrome'
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Saved copy of the browser
+        if: matrix.browser != 'chrome'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+
+      # Does nothing when the saved copy is there. A stuck download is tried once more.
+      - name: Download the browser
+        if: matrix.browser != 'chrome'
+        run: timeout 180 npx playwright install ${{ matrix.browser }} || npx playwright install ${{ matrix.browser }}
+
+      - name: System libraries of the browser
+        if: matrix.browser != 'chrome'
+        run: npx playwright install-deps ${{ matrix.browser }}
 
       - name: Generate the database client
         run: npm run db:generate --workspace @em/backend
